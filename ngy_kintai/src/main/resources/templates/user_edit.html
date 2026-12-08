@@ -71,6 +71,12 @@
             <a>ID : <span th:if="${loginUser != null}" th:text="${loginUser.userId}">ユーザID</span></a>
             <a>名前 : <span th:if="${loginUser != null}" th:text="${loginUser.userName}">名前</span></a>
         </div>
+
+        <div th:if="${errorMessage}" style="color: #c5221f; background: #fce8e6; border: 1px solid #fad2cf; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px;"
+            th:text="${errorMessage}"></div>
+        <div th:if="${successMessage}" style="color: #137333; background: #e6f4ea; border: 1px solid #ceead6; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px;"
+            th:text="${successMessage}"></div>
+            
         <!-- 共通三本線ボタンを呼び出し -->
         <button th:replace="~{common :: hamburgerBtn}"></button>
     </div>
@@ -106,24 +112,27 @@
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>部署</span></div>
-                            <select name="departmentId" class="field-input">
-                                <option value="D01">開発部</option>
-                                <option value="D02">営業部</option>
+                            <select name="departmentId" class="field-input" required>
+                                <option th:each="d : ${deptList}"
+                                        th:value="${d[0]}"
+                                        th:text="${d[1]}"></option>
                             </select>
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>勤務地</span></div>
-                            <select name="workLocationId" class="field-input">
-                                <option value="L01">愛知県</option>
-                                <option value="L02">東京都</option>
-                                <option value="L03">大阪府</option>
+                            <select name="workLocationId" class="field-input" required>
+                                <option th:each="l : ${locList}"
+                                        th:value="${l[0]}"
+                                        th:text="${l[1]}"></option>
                             </select>
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>役割</span></div>
-                            <select id="reg-role" name="roleId" class="field-input">
-                                <option value="R02">従業員</option>
-                                <option value="R01">管理者</option>
+                            <select id="reg-role" name="roleId" class="field-input" required>
+                                <option th:each="r : ${roleList}"
+                                        th:value="${r[0]}"
+                                        th:text="${r[1]}"
+                                        th:selected="${r[0] == 'R02'}"></option>
                             </select>
                         </div>
                         <div class="panel-footer">
@@ -137,7 +146,7 @@
                     <div class="panel-header">
                         <h3 class="panel-title">編集</h3>
                     </div>
-                    <form th:action="@{/user_edit/save}" method="post" onsubmit="return editAdminRole('edit-role')">
+                    <form th:action="@{/user_edit/edit}" method="post" onsubmit="return editAdminRole('edit-role')">
                         <div class="field-row">
                             <div class="field-label-area">
                                 <button type="button" class="search-mini-btn" onclick="searchUser('edit')">検索</button>
@@ -155,24 +164,26 @@
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>部署</span></div>
-                            <select id="edit-departmentId" name="departmentId" class="field-input">
-                                <option value="D01">開発部</option>
-                                <option value="D02">営業部</option>
+                            <select id="edit-departmentId" name="departmentId" class="field-input" required>
+                                <option th:each="d : ${deptList}"
+                                        th:value="${d[0]}"
+                                        th:text="${d[1]}"></option>
                             </select>
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>勤務地</span></div>
-                            <select id="edit-workLocationId" name="workLocationId" class="field-input">
-                                <option value="L01">愛知県</option>
-                                <option value="L02">東京都</option>
-                                <option value="L03">大阪府</option>
+                            <select id="edit-workLocationId" name="workLocationId" class="field-input" required>
+                                <option th:each="l : ${locList}"
+                                        th:value="${l[0]}"
+                                        th:text="${l[1]}"></option>
                             </select>
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>役割</span></div>
-                            <select id="edit-role" name="roleId" class="field-input">
-                                <option value="R02">従業員</option>
-                                <option value="R01">管理者</option>
+                            <select id="edit-role" name="roleId" class="field-input" required>
+                                <option th:each="r : ${roleList}"
+                                        th:value="${r[0]}"
+                                        th:text="${r[1]}"></option>
                             </select>
                         </div>
                         <div class="panel-footer">
@@ -232,9 +243,9 @@
                         th:attr="data-id=${u.userId},data-name=${u.userName},data-dept=${u.departmentId},data-loc=${u.workLocationId},data-role=${u.roleId}">
                         <td th:text="${u.userId}"></td>
                         <td th:text="${u.userName}"></td>
-                        <td th:text="${u.departmentId}"></td>
-                        <td th:text="${u.workLocationId}"></td>
-                        <td th:text="${u.roleId}"></td>
+                        <td th:text="${deptMap != null && deptMap[u.departmentId] != null ? deptMap[u.departmentId] : u.departmentId}"></td>
+                        <td th:text="${locMap != null && locMap[u.workLocationId] != null ? locMap[u.workLocationId] : u.workLocationId}"></td>
+                        <td th:text="${roleMap != null && roleMap[u.roleId] != null ? roleMap[u.roleId] : u.roleId}"></td>
                     </tr>
                 </tbody>
             </table>
@@ -274,19 +285,25 @@
         }
 
         const name = row.getAttribute('data-name') || '';
-        const dept = row.getAttribute('data-dept') || 'D01';
-        const loc = row.getAttribute('data-loc') || 'L01';
-        const role = row.getAttribute('data-role') || 'R02';
+        const deptId = row.getAttribute('data-dept') || 'D01';
+        const locId = row.getAttribute('data-loc') || 'L01';
+        const roleId = row.getAttribute('data-role') || 'R02';
+
+        // 登録ユーザ一覧のセル（0:ID, 1:名前, 2:部署, 3:勤務地, 4:役割）から名称を取得
+        const cells = row.querySelectorAll('td');
+        const deptName = cells[2] ? cells[2].textContent.trim() : deptId;
+        const locName = cells[3] ? cells[3].textContent.trim() : locId;
+        const roleName = cells[4] ? cells[4].textContent.trim() : roleId;
 
         if (prefix === 'edit') {
             document.getElementById('edit-userName').value = name;
-            document.getElementById('edit-departmentId').value = dept;
-            document.getElementById('edit-workLocationId').value = loc;
-            document.getElementById('edit-role').value = role;
+            document.getElementById('edit-departmentId').value = deptId;
+            document.getElementById('edit-workLocationId').value = locId;
+            document.getElementById('edit-role').value = roleId;
         } else if (prefix === 'del') {
             document.getElementById('del-userName').value = name;
-            document.getElementById('del-departmentId').value = dept;
-            document.getElementById('del-roleId').value = role;
+            document.getElementById('del-departmentId').value = deptName;
+            document.getElementById('del-roleId').value = roleName;
         }
     }
 
