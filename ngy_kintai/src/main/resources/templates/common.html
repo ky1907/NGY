@@ -26,12 +26,12 @@
                 gap: 30px;
                 font-size: 1.1em;
             }
-            /* 右上のカジュアルな角丸三本線ボタン */
+            /* 右上の青ベース角丸三本線ボタン */
             .hamburger-btn {
                 width: 44px !important;
                 height: 44px !important;
-                background-color: #ffffff !important;
-                border: 1.5px solid #cbd5e1 !important;
+                background-color: #eff6ff !important;
+                border: 1.5px solid #93c5fd !important;
                 border-radius: 12px !important;
                 display: flex !important;
                 flex-direction: column !important;
@@ -41,36 +41,37 @@
                 cursor: pointer !important;
                 padding: 0 !important;
                 z-index: 1100 !important;
-                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
-                transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease !important;
+                box-shadow: 0 2px 6px rgba(30, 58, 138, 0.12) !important;
+                transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
             }
             .hamburger-btn:hover {
-                background-color: #f0fdfa !important;
-                border-color: #2dd4bf !important;
+                background-color: #dbeafe !important;
+                border-color: #2563eb !important;
                 transform: translateY(-1px) !important;
-                box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12) !important;
+                box-shadow: 0 4px 10px rgba(30, 58, 138, 0.18) !important;
             }
             .hamburger-btn span {
                 display: block !important;
                 width: 20px !important;
                 height: 2.5px !important;
                 border-radius: 999px !important;
-                background-color: #1e293b !important;
+                background-color: #1e3a8a !important;
             }
-            /* ボタンを押したときに開くカジュアル水色スライドメニュー */
+            /* ボタンを押したときに開く青ベーススライドメニュー */
             .side-menu {
                 position: fixed !important;
                 top: 0 !important;
                 right: -260px !important;
                 width: 248px !important;
                 height: 100vh !important;
-                background: linear-gradient(180deg, #b8fff3 0%, #a8fff0 100%) !important;
+                background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 100%) !important;
+                border-left: 1px solid #93c5fd !important;
                 border-top-left-radius: 20px !important;
                 border-bottom-left-radius: 20px !important;
                 padding: 76px 16px 24px !important;
                 transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
                 z-index: 1000 !important;
-                box-shadow: -6px 0 20px rgba(15, 23, 42, 0.14) !important;
+                box-shadow: -6px 0 20px rgba(30, 58, 138, 0.16) !important;
             }
             .side-menu.open {
                 right: 0 !important;
@@ -84,17 +85,18 @@
                 display: flex !important;
                 align-items: center !important;
                 gap: 10px !important;
-                color: #0f172a !important;
+                color: #1e293b !important;
                 text-decoration: none !important;
                 font-size: 1.03em !important;
                 font-weight: 500 !important;
                 padding: 9px 12px !important;
                 border-radius: 10px !important;
                 line-height: 1.35 !important;
-                transition: background-color 0.15s ease, transform 0.15s ease !important;
+                transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease !important;
             }
             .menu-items a:hover {
-                background-color: rgba(255, 255, 255, 0.72) !important;
+                background-color: rgba(239, 246, 255, 0.9) !important;
+                color: #1d4ed8 !important;
                 transform: translateX(-2px) !important;
             }
             .menu-icon {
@@ -113,11 +115,12 @@
                 font-weight: 600 !important;
                 margin-top: 14px !important;
                 padding-top: 12px !important;
-                border-top: 1px solid rgba(15, 23, 42, 0.12) !important;
+                border-top: 1px solid rgba(30, 58, 138, 0.18) !important;
                 border-radius: 10px !important;
             }
             .menu-items a.logout-link:hover {
-                background-color: rgba(254, 226, 226, 0.85) !important;
+                background-color: rgba(254, 226, 226, 0.9) !important;
+                color: #b91c1c !important;
             }
         </style>
     </th:block>
@@ -131,7 +134,7 @@
         <span></span>
     </button>
 
-    <!-- ② 水色スライドメニュー本体＋開閉スクリプト（</body>直前に配置） -->
+    <!-- ② 青ベーススライドメニュー本体＋開閉スクリプト（</body>直前に配置） -->
     <th:block th:fragment="sideMenu">
         <div id="sideMenu" class="side-menu">
             <div class="menu-items">
