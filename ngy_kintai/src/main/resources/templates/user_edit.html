@@ -6,61 +6,197 @@
     <!-- 共通メニューCSSを呼び出し -->
     <th:block th:replace="~{common :: menuStyle}"></th:block>
     <style>
+        body {
+            background-color: #e2e6ea !important;
+            color: #1e293b;
+        }
+        .top-bar {
+            margin-bottom: 24px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 1.05em;
+        }
+        .user-info a {
+            color: #0f172a;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
         .main-wrapper { max-width: 1050px; margin: 0 auto; }
-        .workspace { display: flex; gap: 24px; align-items: flex-start; margin-bottom: 30px; }
+        .workspace { display: flex; gap: 24px; align-items: flex-start; margin-bottom: 28px; }
 
         /* 画面左側のモード切替ボタン群 */
-        .left-buttons { display: flex; flex-direction: column; gap: 12px; min-width: 120px; padding-top: 10px; }
+        .left-buttons { display: flex; flex-direction: column; gap: 12px; min-width: 124px; padding-top: 8px; }
         .mode-btn {
             padding: 12px 18px;
             font-size: 1em;
-            font-weight: bold;
+            font-weight: 600;
             border: 2px solid transparent;
-            border-radius: 6px;
+            border-radius: 12px;
             cursor: pointer;
-            background: #c8c8c8;
-            color: #222;
             transition: all 0.15s;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
         }
-        .mode-btn:hover { opacity: 0.9; }
-        .mode-btn.btn-delete-mode { background: #ff1717; color: #fff; }
-        .mode-btn.active { outline: 3px solid #1976d2; transform: translateX(2px); }
+        .mode-btn:hover { opacity: 0.92; transform: translateY(-1px); }
 
-        /* 右側のグレー入力パネル */
-        .panel-area { flex: 1; max-width: 560px; }
+        /* 登録：ブルー系 */
+        .mode-btn.btn-register-mode {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+        .mode-btn.btn-register-mode:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* 編集：ティール系（登録・削除と明確に区別） */
+        .mode-btn.btn-edit-mode {
+            background-color: #0d9488;
+            color: #ffffff;
+        }
+        .mode-btn.btn-edit-mode:hover {
+            background-color: #0f766e;
+        }
+
+        /* 削除：レッド系 */
+        .mode-btn.btn-delete-mode {
+            background-color: #dc2626;
+            color: #ffffff;
+        }
+        .mode-btn.btn-delete-mode:hover {
+            background-color: #b91c1c;
+        }
+
+        .mode-btn.active {
+            border-color: #0f172a;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+            transform: translateX(3px);
+        }
+
+        /* 右側の入力パネル */
+        .panel-area { flex: 1; max-width: 580px; }
         .form-panel {
             display: none;
-            background: #d9d9d9;
-            padding: 20px 24px;
-            border-radius: 4px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            background-color: #ffffff;
+            padding: 24px 28px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
             position: relative;
         }
         .form-panel.active { display: block; }
 
-        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        .panel-title { font-size: 1.4em; font-weight: bold; margin: 0; color: #111; }
-        .close-panel-btn { background: none; border: none; font-size: 1.5em; cursor: pointer; color: #111; font-weight: bold; line-height: 1; }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .panel-title { font-size: 1.35em; font-weight: 600; margin: 0; color: #0f172a; }
+        .close-panel-btn { background: none; border: none; font-size: 1.5em; cursor: pointer; color: #334155; font-weight: bold; line-height: 1; }
 
-        .field-row { display: flex; align-items: center; margin-bottom: 12px; gap: 10px; }
-        .field-label-area { width: 135px; display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-weight: bold; color: #111; }
-        .search-mini-btn { padding: 4px 10px; background: #fff; border: 1px solid #888; border-radius: 4px; cursor: pointer; font-size: 0.85em; }
-        .search-mini-btn:hover { background: #eee; }
+        .field-row { display: flex; align-items: center; margin-bottom: 14px; gap: 12px; }
+        .field-label-area { width: 140px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-weight: 600; color: #334155; }
+        .search-mini-btn {
+            padding: 5px 11px;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #1e293b;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .search-mini-btn:hover { background-color: #e2e8f0; border-color: #94a3b8; }
 
-        .field-input { flex: 1; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; background: #fff; font-size: 0.95em; }
-        .field-input::placeholder { color: #e53935; }
+        .field-input {
+            flex: 1;
+            padding: 9px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            background-color: #f8fafc;
+            font-size: 0.95em;
+            color: #0f172a;
+            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+        }
+        .field-input:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .field-input[readonly] {
+            background-color: #f1f5f9;
+            color: #475569;
+        }
+        .field-input::placeholder { color: #94a3b8; }
 
-        .panel-footer { display: flex; justify-content: flex-end; margin-top: 16px; }
-        .action-submit-btn { padding: 8px 24px; border: 1px solid #999; border-radius: 6px; background: #fff; font-size: 1em; font-weight: bold; cursor: pointer; }
-        .action-submit-btn:hover { background: #f0f0f0; }
-        .action-delete-btn { padding: 8px 24px; border: none; border-radius: 6px; background: #ff1717; color: #fff; font-size: 1em; font-weight: bold; cursor: pointer; }
-        .action-delete-btn:hover { background: #d50000; }
+        .panel-footer { display: flex; justify-content: flex-end; margin-top: 20px; }
+        .action-submit-btn {
+            padding: 9px 28px;
+            border: none;
+            border-radius: 10px;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+            transition: background-color 0.2s;
+        }
+        .action-submit-btn:hover { background-color: #1d4ed8; }
+
+        .action-edit-submit-btn {
+            padding: 9px 28px;
+            border: none;
+            border-radius: 10px;
+            background-color: #0d9488;
+            color: #ffffff;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+            transition: background-color 0.2s;
+        }
+        .action-edit-submit-btn:hover { background-color: #0f766e; }
+
+        .action-delete-btn {
+            padding: 9px 28px;
+            border: none;
+            border-radius: 10px;
+            background-color: #dc2626;
+            color: #ffffff;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+            transition: background-color 0.2s;
+        }
+        .action-delete-btn:hover { background-color: #b91c1c; }
 
         /* 登録ユーザ一覧テーブル */
-        .list-card { background: #fff; padding: 20px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+        .list-card {
+            background-color: #ffffff;
+            padding: 22px 24px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+        .list-card h3 {
+            margin: 0 0 12px 0;
+            color: #0f172a;
+            font-size: 1.15em;
+            font-weight: 600;
+        }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 0.9em; }
-        th { background: #333; color: #fff; }
+        th, td { border: 1px solid #cbd5e1; padding: 9px 12px; text-align: left; font-size: 0.9em; color: #1e293b; }
+        th { background-color: #f1f5f9; color: #0f172a; font-weight: 600; }
+        tbody tr:nth-child(even) { background-color: #f8fafc; }
     </style>
 </head>
 <body>
@@ -72,10 +208,7 @@
             <a>名前 : <span th:if="${loginUser != null}" th:text="${loginUser.userName}">名前</span></a>
         </div>
 
-        <div th:if="${errorMessage}" style="color: #c5221f; background: #fce8e6; border: 1px solid #fad2cf; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px;"
-            th:text="${errorMessage}"></div>
-        <div th:if="${successMessage}" style="color: #137333; background: #e6f4ea; border: 1px solid #ceead6; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px;"
-            th:text="${successMessage}"></div>
+
             
         <!-- 共通三本線ボタンを呼び出し -->
         <button th:replace="~{common :: hamburgerBtn}"></button>
@@ -85,8 +218,8 @@
         <div class="workspace">
             <!-- 画面左側の切り替えボタン -->
             <div class="left-buttons">
-                <button type="button" id="btn-register" class="mode-btn active" onclick="switchMode('register')">登録</button>
-                <button type="button" id="btn-edit" class="mode-btn" onclick="switchMode('edit')">編集</button>
+                <button type="button" id="btn-register" class="mode-btn btn-register-mode active" onclick="switchMode('register')">登録</button>
+                <button type="button" id="btn-edit" class="mode-btn btn-edit-mode" onclick="switchMode('edit')">編集</button>
                 <button type="button" id="btn-delete" class="mode-btn btn-delete-mode" onclick="switchMode('delete')">削除</button>
             </div>
 
@@ -96,6 +229,10 @@
                 <div id="panel-register" class="form-panel active">
                     <div class="panel-header">
                         <h3 class="panel-title">新規登録</h3>
+                                <div th:if="${errorMessage}" style="color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
+                                    th:text="${errorMessage}"></div>
+                                <div th:if="${successMessage}" style="color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
+                                    th:text="${successMessage}"></div>
                     </div>
                     <form th:action="@{/user_edit/save}" method="post" onsubmit="return confirmAdminRole('reg-role')">
                         <div class="field-row">
@@ -145,6 +282,10 @@
                 <div id="panel-edit" class="form-panel">
                     <div class="panel-header">
                         <h3 class="panel-title">編集</h3>
+                            <div th:if="${errorMessage}" style="color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
+                                th:text="${errorMessage}"></div>
+                            <div th:if="${successMessage}" style="color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
+                                th:text="${successMessage}"></div>
                     </div>
                     <form th:action="@{/user_edit/edit}" method="post" onsubmit="return editAdminRole('edit-role')">
                         <div class="field-row">
@@ -187,7 +328,7 @@
                             </select>
                         </div>
                         <div class="panel-footer">
-                            <button type="submit" class="action-submit-btn">変更</button>
+                            <button type="submit" class="action-edit-submit-btn">変更</button>
                         </div>
                     </form>
                 </div>
