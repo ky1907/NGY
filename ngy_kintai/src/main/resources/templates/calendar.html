@@ -8,13 +8,51 @@
     <!-- 共通メニューCSS -->
     <th:block th:replace="~{common :: menuStyle}"></th:block>
     <style>
+        body {
+            background-color: #e2e6ea !important;
+            color: #1e293b;
+        }
+        .top-bar {
+            margin-bottom: 24px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 1.05em;
+        }
+        .user-info .info-label {
+            color: #475569;
+            font-weight: 600;
+        }
+        .user-info .info-value {
+            color: #0f172a;
+            font-weight: 600;
+        }
+        .page-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #0f172a;
+            text-align: center;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 10px;
+            margin: 0 auto 24px;
+            max-width: 540px;
+        }
+        .calendar-card {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
         .calendar-grid-wrapper {
             position: relative;
         }
         .cal-week-row {
             position: relative;
             min-height: 125px;
-            border-bottom: 1px solid #dee2e6;
+            border-bottom: 1px solid #cbd5e1;
         }
         .cal-week-row:last-child {
             border-bottom: none;
@@ -27,16 +65,17 @@
             pointer-events: none;
         }
         .cal-day-bg {
-            border-right: 1px solid #dee2e6;
+            border-right: 1px solid #cbd5e1;
             padding: 6px 8px;
             height: 100%;
+            background-color: #ffffff;
         }
         .cal-day-bg:last-child {
             border-right: none;
         }
         .other-month {
-            background-color: #f8f9fa;
-            color: #adb5bd;
+            background-color: #f1f5f9;
+            color: #94a3b8;
         }
         .today-cell {
             background-color: #fff9db;
@@ -91,15 +130,16 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background-color: #fff;
-            border: 1px solid #ced4da;
-            border-radius: 0.375rem;
+            background-color: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
             padding: 0.45rem 0.75rem;
             text-align: left;
             cursor: pointer;
         }
         .color-picker-btn:hover {
-            border-color: #86b7fe;
+            border-color: #2563eb;
+            background-color: #ffffff;
         }
         .color-swatch {
             width: 18px;
@@ -122,10 +162,10 @@
             top: calc(100% + 4px);
             left: 0;
             right: 0;
-            background: #fff;
-            border: 1px solid #ced4da;
-            border-radius: 0.5rem;
-            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 0.5rem 1rem rgba(15, 23, 42, 0.15);
             padding: 6px;
             z-index: 1060;
         }
@@ -150,7 +190,6 @@
         .color-option-item:last-child {
             margin-bottom: 0;
         }
-        /* カーソルを合わせたとき（:hover）に色が強調されて浮き出る */
         .color-option-item:hover {
             transform: translateX(3px);
             border-color: rgba(0, 0, 0, 0.35);
@@ -159,14 +198,26 @@
         }
     </style>
 </head>
-<body class="bg-light">
+<body>
 
 <div class="container mt-3 mb-5">
-    <!-- 上部ヘッダー：左にタイトル、右上に三本線メニューボタン -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0">個人カレンダー</h2>
-        <div th:replace="~{common :: hamburgerBtn}"></div>
+    <!-- 上部バー：左上にIDと名前、右上に三本線メニューボタン -->
+    <div class="top-bar">
+        <div class="user-info">
+            <span>
+                <span class="info-label">ID : </span>
+                <span class="info-value" th:text="${loginUser != null ? loginUser.userId : loginUserId}">ユーザID</span>
+            </span>
+            <span>
+                <span class="info-label">名前 : </span>
+                <span class="info-value" th:text="${loginUser != null ? loginUser.userName : ''}">名前</span>
+            </span>
+        </div>
+        <button th:replace="~{common :: hamburgerBtn}"></button>
     </div>
+
+    <!-- 中央タイトル -->
+    <h1 class="page-title">個人カレンダー</h1>
 
     <!-- 操作バー：左側に「+ 予定を追加」、中央に「前月・年月・次月」 -->
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -185,10 +236,10 @@
     </div>
 
     <!-- 月間カレンダー本体 -->
-    <div class="card shadow-sm">
-        <div class="card-body p-0 calendar-grid-wrapper">
+    <div class="calendar-card">
+        <div class="calendar-grid-wrapper">
             <!-- 曜日ヘッダー -->
-            <div class="row g-0 border-bottom bg-light text-center fw-bold py-2">
+            <div class="row g-0 border-bottom text-center fw-bold py-2" style="background-color: #f8fafc; border-color: #cbd5e1 !important;">
                 <div class="col text-danger">日</div>
                 <div class="col">月</div>
                 <div class="col">火</div>

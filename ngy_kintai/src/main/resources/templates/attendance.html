@@ -6,31 +6,187 @@
     <!-- 最新の共通メニューCSSを呼び出し -->
     <th:block th:replace="~{common :: menuStyle}"></th:block>
     <style>
-        /* メインカード */
-        .container { max-width: 520px; margin: 40px auto; background: #fff; padding: 30px; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); text-align: center; }
-        .btn-group { display: flex; justify-content: space-around; margin: 20px 0; gap: 15px; }
+        body {
+            background-color: #e2e6ea !important;
+            color: #1e293b;
+        }
+        .top-bar {
+            margin-bottom: 30px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 1.05em;
+        }
+        .user-info .info-label {
+            color: #475569;
+            font-weight: 600;
+        }
+        .user-info .info-value {
+            color: #0f172a;
+            font-weight: 600;
+        }
+        .error-banner {
+            color: #dc2626;
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            max-width: 680px;
+            margin: 0 auto 20px;
+            text-align: center;
+        }
 
-        .select-attendance-btn { flex: 1; height: 60px; font-size: 1.1em; border: 2px solid #555; background: #00eeff; color: #fff; cursor: pointer; border-radius: 6px; transition: all 0.15s; }
-        .select-attendance-btn:hover { background: #21a6ad; }
-        .select-attendance-btn.selected { background: #21a6ad; color: #fff; font-weight: bold; }
+        /* メインカード（連絡先登録ベース） */
+        .form-card {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            width: 90%;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 40px 48px 48px;
+            text-align: center;
+        }
+        .form-title {
+            font-size: 2.1em;
+            font-weight: 600;
+            color: #0f172a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin: 0 0 32px 0;
+            text-align: center;
+        }
 
-        .select-leaving-btn { flex: 1; height: 60px; font-size: 1.1em; border: 2px solid #555; background: #ff2727; color: #fff; cursor: pointer; border-radius: 6px; transition: all 0.15s; }
-        .select-leaving-btn:hover { background: #b82323; }
-        .select-leaving-btn.selected { background: #b82323; color: #fff; font-weight: bold; }
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            margin: 22px 0;
+            gap: 20px;
+        }
 
-        .select-office-btn { flex: 1; height: 60px; font-size: 1.1em; border: 2px solid #555; background: #97ff56; color: #fff; cursor: pointer; border-radius: 6px; transition: all 0.15s; }
-        .select-office-btn:hover { background: #67bb32; }
-        .select-office-btn.selected { background: #67bb32; color: #fff; font-weight: bold; }
+        .choice-btn {
+            flex: 1;
+            min-height: 78px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #ffffff;
+            border: 3px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            padding: 12px 18px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .choice-btn .check-mark {
+            display: none;
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(15, 23, 42, 0.16);
+        }
 
-        .select-home-btn { flex: 1; height: 60px; font-size: 1.1em; border: 2px solid #555; background: #ffa930; color: #fff; cursor: pointer; border-radius: 6px; transition: all 0.15s; }
-        .select-home-btn:hover { background: #cc8726; }
-        .select-home-btn.selected { background: #cc8726; color: #fff; font-weight: bold; }
+        /* 同じグループ内で他方が選ばれているときは非選択側を少し落ち着かせる */
+        .btn-group.has-selection .choice-btn:not(.selected) {
+            opacity: 0.58;
+            transform: scale(0.98);
+        }
+        .btn-group.has-selection .choice-btn:not(.selected):hover {
+            opacity: 0.85;
+            transform: scale(0.99);
+        }
 
-        #workStatusArea { display: none; }
-        #workStatusArea.show { display: block; }
+        /* 選択中のボタンをくっきり強調 */
+        .choice-btn.selected {
+            opacity: 1 !important;
+            transform: translateY(-3px) scale(1.02) !important;
+            border-color: #0f172a;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25), 0 8px 18px rgba(15, 23, 42, 0.22);
+            font-weight: 700;
+        }
+        .choice-btn.selected .check-mark {
+            display: inline;
+        }
 
-        .submit-btn { width: 200px; height: 50px; font-size: 1.1em; background: #1976d2; color: #fff; border: none; border-radius: 6px; cursor: pointer; margin-top: 20px; font-weight: bold; }
-        .submit-btn:hover { background: #1565c0; }
+        /* 出勤：落ち着いたティール */
+        .select-attendance-btn {
+            background-color: #0d9488;
+        }
+        .select-attendance-btn:hover,
+        .select-attendance-btn.selected {
+            background-color: #0f766e;
+        }
+
+        /* 退勤：落ち着いたローズ・クリムゾン */
+        .select-leaving-btn {
+            background-color: #e11d48;
+        }
+        .select-leaving-btn:hover,
+        .select-leaving-btn.selected {
+            background-color: #be123c;
+        }
+
+        /* 出社：落ち着いたグリーン */
+        .select-office-btn {
+            background-color: #16a34a;
+        }
+        .select-office-btn:hover,
+        .select-office-btn.selected {
+            background-color: #15803d;
+        }
+
+        /* 在宅：落ち着いたアンバー */
+        .select-home-btn {
+            background-color: #d97706;
+        }
+        .select-home-btn:hover,
+        .select-home-btn.selected {
+            background-color: #b45309;
+        }
+
+        #workStatusArea {
+            display: none;
+            margin-top: 8px;
+            padding-top: 16px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        #workStatusArea.show {
+            display: block;
+        }
+        .status-caption {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        .submit-btn {
+            width: 240px;
+            height: 58px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 28px;
+            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.28);
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+        .submit-btn:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-1px);
+        }
     </style>
 </head>
 <body>
@@ -38,34 +194,42 @@
     <!-- 共通上部ヘッダー -->
     <div class="top-bar">
         <div class="user-info">
-            <a>ID : <span th:if="${loginUser != null}" th:text="${loginUser.userId}">ユーザID</span></a>
-            <a>名前 : <span th:if="${loginUser != null}" th:text="${loginUser.userName}">名前</span></a>
+            <span><span class="info-label">ID : </span><span class="info-value" th:if="${loginUser != null}" th:text="${loginUser.userId}">ユーザID</span></span>
+            <span><span class="info-label">名前 : </span><span class="info-value" th:if="${loginUser != null}" th:text="${loginUser.userName}">名前</span></span>
         </div>
 
-        <div th:if="${errorMessage}" style="color: #c5221f; background: #fce8e6; border: 1px solid #fad2cf; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px;"
-            th:text="${errorMessage}"></div>
-
         <!-- 共通三本線ボタンを呼び出し -->
-        <th:block th:replace="~{common :: hamburgerBtn}"></th:block>
+        <button th:replace="~{common :: hamburgerBtn}"></button>
     </div>
 
-    <div class="container">
-        <h2>勤怠登録</h2>
+    <div th:if="${errorMessage}" class="error-banner" th:text="${errorMessage}"></div>
+
+    <div class="form-card">
+        <h1 class="form-title">勤怠登録</h1>
         <form th:action="@{/attendance}" method="post" onsubmit="return validateSelection()">
             <input type="hidden" id="attendanceType" name="attendanceType">
             <input type="hidden" id="workStatusId" name="workStatusId">
 
             <!-- 出勤 / 退勤 選択 -->
-            <div class="btn-group">
-                <button type="button" class="select-attendance-btn type-btn" onclick="selectType('0', this)">出勤</button>
-                <button type="button" class="select-leaving-btn type-btn" onclick="selectType('1', this)">退勤</button>
+            <div class="btn-group" id="typeBtnGroup">
+                <button type="button" class="choice-btn select-attendance-btn type-btn" onclick="selectType('0', this)">
+                    <span class="check-mark">✓</span><span>出勤</span>
+                </button>
+                <button type="button" class="choice-btn select-leaving-btn type-btn" onclick="selectType('1', this)">
+                    <span class="check-mark">✓</span><span>退勤</span>
+                </button>
             </div>
 
             <!-- 出社 / 在宅 選択（出勤時のみ表示） -->
             <div id="workStatusArea">
-                <div class="btn-group">
-                    <button type="button" class="select-office-btn status-btn" onclick="selectStatus('W01', this)">出社</button>
-                    <button type="button" class="select-home-btn status-btn" onclick="selectStatus('W02', this)">在宅</button>
+                <div class="status-caption">勤務区分を選択してください</div>
+                <div class="btn-group" id="statusBtnGroup">
+                    <button type="button" class="choice-btn select-office-btn status-btn" onclick="selectStatus('W01', this)">
+                        <span class="check-mark">✓</span><span>出社</span>
+                    </button>
+                    <button type="button" class="choice-btn select-home-btn status-btn" onclick="selectStatus('W02', this)">
+                        <span class="check-mark">✓</span><span>在宅</span>
+                    </button>
                 </div>
             </div>
 
@@ -80,24 +244,30 @@
 <script>
     function selectType(val, btn) {
         document.getElementById('attendanceType').value = val;
-        document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('selected'));
+        const typeGroup = document.getElementById('typeBtnGroup');
+        typeGroup.classList.add('has-selection');
+        typeGroup.querySelectorAll('.type-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
 
         const statusArea = document.getElementById('workStatusArea');
+        const statusGroup = document.getElementById('statusBtnGroup');
         if (val === '0') {
             // 出勤時のみ出社・在宅エリアを表示
             statusArea.classList.add('show');
         } else {
             // 退勤時は出社・在宅エリアを隠し、選択値をクリア
             statusArea.classList.remove('show');
+            statusGroup.classList.remove('has-selection');
             document.getElementById('workStatusId').value = '';
-            document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('selected'));
+            statusGroup.querySelectorAll('.status-btn').forEach(b => b.classList.remove('selected'));
         }
     }
 
     function selectStatus(val, btn) {
         document.getElementById('workStatusId').value = val;
-        document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('selected'));
+        const statusGroup = document.getElementById('statusBtnGroup');
+        statusGroup.classList.add('has-selection');
+        statusGroup.querySelectorAll('.status-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
     }
 
