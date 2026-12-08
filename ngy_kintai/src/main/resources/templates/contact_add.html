@@ -6,11 +6,32 @@
     <!-- 共通メニューCSSを呼び出し -->
     <th:block th:replace="~{common :: menuStyle}"></th:block>
     <style>
+        body {
+            background-color: #e2e6ea !important;
+            color: #1e293b;
+        }
         .top-bar {
             margin-bottom: 30px;
         }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 1.05em;
+        }
+        .user-info .info-label {
+            color: #475569;
+            font-weight: 600;
+        }
+        .user-info .info-value {
+            color: #0f172a;
+            font-weight: 600;
+        }
         .form-card {
-            background-color: #d9d9d9;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
             width: 82%;
             max-width: 760px;
             margin: 0 auto;
@@ -19,11 +40,15 @@
         }
         .form-title {
             font-size: 2.1em;
-            font-weight: normal;
-            margin: 0 0 40px 0;
+            font-weight: 600;
+            color: #0f172a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin: 0 0 36px 0;
         }
         .error-msg {
-            color: #ff0000;
+            color: #dc2626;
+            font-weight: 600;
             font-size: 1.05em;
             margin-left: 252px;
             margin-bottom: 10px;
@@ -39,24 +64,33 @@
             flex-shrink: 0;
             text-align: right;
             font-size: 1.25em;
+            font-weight: 600;
+            color: #334155;
             padding-right: 12px;
             white-space: nowrap;
         }
         .req-star {
-            color: #ff0000;
+            color: #dc2626;
         }
         .form-row input {
             width: 310px;
             height: 44px;
-            background-color: #fff;
-            border: none;
+            background-color: #f8fafc;
+            border: 1.5px solid #cbd5e1;
             border-radius: 10px;
             padding: 0 14px;
             font-size: 1.1em;
-            color: #000;
+            color: #0f172a;
+            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+        }
+        .form-row input:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
         .form-row input::placeholder {
-            color: #999999;
+            color: #94a3b8;
         }
         .button-row {
             display: flex;
@@ -67,19 +101,24 @@
             margin-top: 25px;
         }
         .complete-msg {
-            color: #ff0000;
+            color: #059669;
+            font-weight: 600;
             font-size: 1.1em;
         }
         .submit-btn {
-            background-color: #fff;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-weight: 600;
             border: none;
             border-radius: 12px;
             padding: 10px 42px;
             font-size: 1.3em;
             cursor: pointer;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+            transition: background-color 0.2s;
         }
         .submit-btn:hover {
-            background-color: #f2f2f2;
+            background-color: #1d4ed8;
         }
     </style>
 </head>
@@ -88,8 +127,8 @@
 <div class="main-content">
     <div class="top-bar">
         <div class="user-info">
-            <span th:text="${loginUser.userId}">ユーザID</span>
-            <span th:text="${loginUser.userName}">名前</span>
+            <span><span class="info-label">ID : </span><span class="info-value" th:text="${loginUser.userId}">ユーザID</span></span>
+            <span><span class="info-label">名前 : </span><span class="info-value" th:text="${loginUser.userName}">名前</span></span>
         </div>
         <!-- 共通三本線ボタンを呼び出し -->
         <button th:replace="~{common :: hamburgerBtn}"></button>
@@ -115,7 +154,7 @@
             </div>
 
             <div class="button-row">
-                <!-- 登録ボタンの左側に表示する赤字完了メッセージ -->
+                <!-- 登録ボタンの左側に表示する完了メッセージ -->
                 <span id="completeMsg" class="complete-msg"
                       th:text="${completeMessage != null ? completeMessage : ''}"></span>
                 <button type="submit" class="submit-btn">登録</button>
