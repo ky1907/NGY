@@ -41,6 +41,10 @@
             <a>ID : <span th:if="${loginUser != null}" th:text="${loginUser.userId}">ユーザID</span></a>
             <a>名前 : <span th:if="${loginUser != null}" th:text="${loginUser.userName}">名前</span></a>
         </div>
+
+        <div th:if="${errorMessage}" style="color: #c5221f; background: #fce8e6; border: 1px solid #fad2cf; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px;"
+            th:text="${errorMessage}"></div>
+
         <!-- 共通三本線ボタンを呼び出し -->
         <th:block th:replace="~{common :: hamburgerBtn}"></th:block>
     </div>
