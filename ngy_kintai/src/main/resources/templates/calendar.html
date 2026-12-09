@@ -3,14 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <title>個人カレンダー (S0103)</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- 共通メニューCSS -->
     <th:block th:replace="~{common :: menuStyle}"></th:block>
     <style>
         body {
             background-color: #e2e6ea !important;
             color: #1e293b;
+        }
+        .page-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 12px 24px 48px;
+            box-sizing: border-box;
         }
         .top-bar {
             margin-bottom: 24px;
@@ -39,6 +43,41 @@
             margin: 0 auto 24px;
             max-width: 540px;
         }
+        .toolbar-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .month-label {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .nav-link-btn {
+            display: inline-block;
+            padding: 6px 14px;
+            background-color: #ffffff;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.15s;
+        }
+        .nav-link-btn:hover {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+
         .calendar-card {
             background-color: #ffffff;
             border: 1px solid #cbd5e1;
@@ -46,6 +85,18 @@
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
             overflow: hidden;
         }
+        .dow-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            background-color: #f8fafc;
+            border-bottom: 1.5px solid #cbd5e1;
+            text-align: center;
+            font-weight: 700;
+            padding: 10px 0;
+        }
+        .dow-sun { color: #dc2626; }
+        .dow-sat { color: #2563eb; }
+
         .calendar-grid-wrapper {
             position: relative;
         }
@@ -89,6 +140,20 @@
         }
         .cal-day-header {
             padding: 6px 8px 0 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .day-num {
+            font-weight: 700;
+        }
+        .today-badge {
+            background-color: #facc15;
+            color: #0f172a;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
         }
         .cal-week-bars {
             position: relative;
@@ -121,19 +186,191 @@
         .color-rose   { background-color: #f8d7da; color: #842029; border-left: 4px solid #dc3545; }
         .color-purple { background-color: #e2d9f3; color: #3d1e73; border-left: 4px solid #6f42c1; }
 
+        /* mail.html ベースのモーダルスタイル（大きめサイズ） */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.42);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .mail-modal-box {
+            width: 680px;
+            max-width: 94vw;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 26px 32px 28px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24);
+            position: relative;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .modal-title {
+            font-size: 1.45em;
+            font-weight: 600;
+            margin: 0;
+            color: #0f172a;
+        }
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 1.9em;
+            line-height: 1;
+            cursor: pointer;
+            color: #475569;
+            padding: 0 6px;
+        }
+        .modal-close-btn:hover {
+            color: #0f172a;
+        }
+
+        .compose-row {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 18px;
+            gap: 14px;
+        }
+        .compose-label {
+            width: 130px;
+            text-align: right;
+            padding-top: 10px;
+            font-size: 1.05em;
+            font-weight: 600;
+            color: #334155;
+            flex-shrink: 0;
+        }
+        .required-mark {
+            color: #dc2626;
+            font-weight: bold;
+        }
+        .compose-field-area {
+            flex: 1;
+        }
+        .compose-input {
+            width: 100%;
+            height: 44px;
+            padding: 8px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            background-color: #f8fafc;
+            font-size: 1.02em;
+            color: #0f172a;
+            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+        }
+        .compose-input:focus,
+        .compose-textarea:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .compose-textarea {
+            width: 100%;
+            height: 130px;
+            padding: 10px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            background-color: #f8fafc;
+            font-size: 1.02em;
+            color: #0f172a;
+            resize: vertical;
+            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+        }
+        .datetime-pair {
+            display: flex;
+            gap: 14px;
+        }
+        .datetime-pair .compose-input {
+            flex: 1;
+        }
+
+        .white-pill-btn {
+            background-color: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 9px 22px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            color: #1e293b;
+            transition: all 0.15s;
+        }
+        .white-pill-btn:hover {
+            background-color: #e2e8f0;
+        }
+        .primary-pill-btn {
+            background-color: #2563eb;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 28px;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+            transition: background-color 0.15s;
+        }
+        .primary-pill-btn:hover {
+            background-color: #1d4ed8;
+        }
+        .danger-pill-btn {
+            background-color: #dc2626;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 22px;
+            font-size: 1.02em;
+            font-weight: 600;
+            cursor: pointer;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.22);
+            transition: background-color 0.15s;
+        }
+        .danger-pill-btn:hover {
+            background-color: #b91c1c;
+        }
+        .modal-footer-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 22px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .modal-footer-right {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-left: auto;
+        }
+
         /* カスタムカラーピッカー（カーソル合わせで色・枠線がはっきりわかるUI） */
         .color-picker-wrapper {
             position: relative;
         }
         .color-picker-btn {
             width: 100%;
+            height: 44px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             background-color: #f8fafc;
             border: 1.5px solid #cbd5e1;
             border-radius: 10px;
-            padding: 0.45rem 0.75rem;
+            padding: 8px 14px;
+            font-size: 1.02em;
             text-align: left;
             cursor: pointer;
         }
@@ -142,9 +379,9 @@
             background-color: #ffffff;
         }
         .color-swatch {
-            width: 18px;
-            height: 18px;
-            border-radius: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
             display: inline-block;
             flex-shrink: 0;
             border: 1px solid rgba(0, 0, 0, 0.15);
@@ -165,9 +402,9 @@
             background: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
-            box-shadow: 0 0.5rem 1rem rgba(15, 23, 42, 0.15);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
             padding: 6px;
-            z-index: 1060;
+            z-index: 3200;
         }
         .color-picker-menu.show {
             display: block;
@@ -178,12 +415,12 @@
             gap: 10px;
             width: 100%;
             border: 2px solid transparent;
-            border-radius: 6px;
-            padding: 7px 10px;
-            margin-bottom: 3px;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 4px;
             text-align: left;
             cursor: pointer;
-            font-size: 0.92rem;
+            font-size: 0.98rem;
             font-weight: 500;
             transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
         }
@@ -200,7 +437,7 @@
 </head>
 <body>
 
-<div class="container mt-3 mb-5">
+<div class="page-container">
     <!-- 上部バー：左上にIDと名前、右上に三本線メニューボタン -->
     <div class="top-bar">
         <div class="user-info">
@@ -220,33 +457,33 @@
     <h1 class="page-title">個人カレンダー</h1>
 
     <!-- 操作バー：左側に「+ 予定を追加」、中央に「前月・年月・次月」 -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="toolbar-row">
         <div>
-            <button type="button" class="btn btn-primary" onclick="openCreateModal()">+ 予定を追加</button>
+            <button type="button" class="primary-pill-btn" onclick="openCreateModal()">+ 予定を追加</button>
         </div>
 
-        <div class="d-flex align-items-center">
-            <a th:href="@{/calendar(year=${prevYear}, month=${prevMonth})}" class="btn btn-outline-secondary btn-sm">&lt; 前月</a>
-            <span class="fs-4 fw-bold mx-3" th:text="${currentYear + '年 ' + currentMonth + '月'}"></span>
-            <a th:href="@{/calendar(year=${nextYear}, month=${nextMonth})}" class="btn btn-outline-secondary btn-sm">次月 &gt;</a>
+        <div class="month-nav">
+            <a th:href="@{/calendar(year=${prevYear}, month=${prevMonth})}" class="nav-link-btn">&lt; 前月</a>
+            <span class="month-label" th:text="${currentYear + '年 ' + currentMonth + '月'}"></span>
+            <a th:href="@{/calendar(year=${nextYear}, month=${nextMonth})}" class="nav-link-btn">次月 &gt;</a>
         </div>
 
         <!-- 右側のバランス用スペース -->
-        <div style="width: 115px;"></div>
+        <div style="width: 130px;"></div>
     </div>
 
     <!-- 月間カレンダー本体 -->
     <div class="calendar-card">
         <div class="calendar-grid-wrapper">
             <!-- 曜日ヘッダー -->
-            <div class="row g-0 border-bottom text-center fw-bold py-2" style="background-color: #f8fafc; border-color: #cbd5e1 !important;">
-                <div class="col text-danger">日</div>
-                <div class="col">月</div>
-                <div class="col">火</div>
-                <div class="col">水</div>
-                <div class="col">木</div>
-                <div class="col">金</div>
-                <div class="col text-primary">土</div>
+            <div class="dow-header">
+                <div class="dow-sun">日</div>
+                <div>月</div>
+                <div>火</div>
+                <div>水</div>
+                <div>木</div>
+                <div>金</div>
+                <div class="dow-sat">土</div>
             </div>
 
             <!-- 週ごとの行 -->
@@ -261,11 +498,11 @@
 
                 <!-- 各日の日付数字・「今日」バッジ -->
                 <div class="cal-day-headers">
-                    <div th:each="day : ${weekRow.days}" class="cal-day-header d-flex justify-content-between align-items-center">
-                        <span class="fw-bold"
-                              th:classappend="${day.dayOfWeek.value == 7} ? 'text-danger' : (${day.dayOfWeek.value == 6} ? 'text-primary' : '')"
+                    <div th:each="day : ${weekRow.days}" class="cal-day-header">
+                        <span class="day-num"
+                              th:classappend="${day.dayOfWeek.value == 7} ? 'dow-sun' : (${day.dayOfWeek.value == 6} ? 'dow-sat' : '')"
                               th:text="${day.dayOfMonth}">1</span>
-                        <span th:if="${day.equals(today)}" class="badge bg-warning text-dark" style="font-size: 0.65rem;">今日</span>
+                        <span th:if="${day.equals(today)}" class="today-badge">今日</span>
                     </div>
                 </div>
 
@@ -290,107 +527,106 @@
     </div>
 </div>
 
-<!-- 予定 登録・編集モーダル -->
-<div class="modal fade" id="eventModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form th:action="@{/calendar/save}" method="post">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalTitle">予定の登録</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <input type="hidden" id="calendarId" name="calendarId">
-
-                    <div class="mb-3">
-                        <label class="form-label">タイトル</label>
-                        <input type="text" class="form-control" id="title" name="title" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">表示カラー</label>
-                        <!-- フォーム送信用の実体 -->
-                        <select class="d-none" id="eventColor" name="eventColor">
-                            <option value="sky">水色（通常・業務）</option>
-                            <option value="blue">青（会議・打ち合わせ）</option>
-                            <option value="green">緑（休暇・外出）</option>
-                            <option value="amber">黄色（注意・リマインド）</option>
-                            <option value="rose">赤（重要・締切）</option>
-                            <option value="purple">紫（その他）</option>
-                        </select>
-
-                        <!-- 色見本＆ホバー強調付きドロップダウン -->
-                        <div class="color-picker-wrapper" id="colorPickerWrapper">
-                            <button type="button" class="color-picker-btn" id="colorPickerBtn" onclick="toggleColorMenu(event)">
-                                <span class="d-flex align-items-center gap-2">
-                                    <span class="color-swatch swatch-sky" id="selectedColorSwatch"></span>
-                                    <span id="selectedColorLabel">水色（通常・業務）</span>
-                                </span>
-                                <span class="text-muted">▼</span>
-                            </button>
-                            <div class="color-picker-menu" id="colorPickerMenu">
-                                <button type="button" class="color-option-item color-sky" data-value="sky" data-label="水色（通常・業務）" onclick="selectColorOption(this)">
-                                    <span class="color-swatch swatch-sky"></span>
-                                    <span>水色（通常・業務）</span>
-                                </button>
-                                <button type="button" class="color-option-item color-blue" data-value="blue" data-label="青（会議・打ち合わせ）" onclick="selectColorOption(this)">
-                                    <span class="color-swatch swatch-blue"></span>
-                                    <span>青（会議・打ち合わせ）</span>
-                                </button>
-                                <button type="button" class="color-option-item color-green" data-value="green" data-label="緑（休暇・外出）" onclick="selectColorOption(this)">
-                                    <span class="color-swatch swatch-green"></span>
-                                    <span>緑（休暇・外出）</span>
-                                </button>
-                                <button type="button" class="color-option-item color-amber" data-value="amber" data-label="黄色（注意・リマインド）" onclick="selectColorOption(this)">
-                                    <span class="color-swatch swatch-amber"></span>
-                                    <span>黄色（注意・リマインド）</span>
-                                </button>
-                                <button type="button" class="color-option-item color-rose" data-value="rose" data-label="赤（重要・締切）" onclick="selectColorOption(this)">
-                                    <span class="color-swatch swatch-rose"></span>
-                                    <span>赤（重要・締切）</span>
-                                </button>
-                                <button type="button" class="color-option-item color-purple" data-value="purple" data-label="紫（その他）" onclick="selectColorOption(this)">
-                                    <span class="color-swatch swatch-purple"></span>
-                                    <span>紫（その他）</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col mb-3">
-                            <label class="form-label">開始日時</label>
-                            <input type="datetime-local" class="form-control" id="startTime" name="startTime" required>
-                        </div>
-                        <div class="col mb-3">
-                            <label class="form-label">終了日時</label>
-                            <input type="datetime-local" class="form-control" id="endTime" name="endTime" required>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">詳細メモ</label>
-                        <textarea class="form-control" id="detail" name="detail" rows="3"></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer justify-content-between">
-                    <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none;" onclick="deleteEvent()">削除</button>
-                    <div>
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
-                        <button type="submit" class="btn btn-primary">保存</button>
-                    </div>
-                </div>
-            </form>
+<!-- 予定 登録・編集モーダル（mail.html ベース・大サイズ） -->
+<div id="eventModal" class="modal-overlay">
+    <div class="mail-modal-box">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">予定の登録</h3>
+            <button type="button" class="modal-close-btn" onclick="closeEventModal()" title="閉じる">×</button>
         </div>
+
+        <form th:action="@{/calendar/save}" method="post">
+            <input type="hidden" id="calendarId" name="calendarId">
+
+            <div class="compose-row">
+                <label class="compose-label" for="title">タイトル<span class="required-mark">*</span>：</label>
+                <div class="compose-field-area">
+                    <input type="text" class="compose-input" id="title" name="title" required>
+                </div>
+            </div>
+
+            <div class="compose-row">
+                <label class="compose-label" for="colorPickerBtn">表示カラー：</label>
+                <div class="compose-field-area">
+                    <!-- フォーム送信用の実体 -->
+                    <select style="display:none;" id="eventColor" name="eventColor">
+                        <option value="sky">水色（通常・業務）</option>
+                        <option value="blue">青（会議・打ち合わせ）</option>
+                        <option value="green">緑（休暇・外出）</option>
+                        <option value="amber">黄色（注意・リマインド）</option>
+                        <option value="rose">赤（重要・締切）</option>
+                        <option value="purple">紫（その他）</option>
+                    </select>
+
+                    <!-- 色見本＆ホバー強調付きドロップダウン -->
+                    <div class="color-picker-wrapper" id="colorPickerWrapper">
+                        <button type="button" class="color-picker-btn" id="colorPickerBtn" onclick="toggleColorMenu(event)">
+                            <span style="display:flex; align-items:center; gap:10px;">
+                                <span class="color-swatch swatch-sky" id="selectedColorSwatch"></span>
+                                <span id="selectedColorLabel">水色（通常・業務）</span>
+                            </span>
+                            <span style="color:#64748b;">▼</span>
+                        </button>
+                        <div class="color-picker-menu" id="colorPickerMenu">
+                            <button type="button" class="color-option-item color-sky" data-value="sky" data-label="水色（通常・業務）" onclick="selectColorOption(this)">
+                                <span class="color-swatch swatch-sky"></span>
+                                <span>水色（通常・業務）</span>
+                            </button>
+                            <button type="button" class="color-option-item color-blue" data-value="blue" data-label="青（会議・打ち合わせ）" onclick="selectColorOption(this)">
+                                <span class="color-swatch swatch-blue"></span>
+                                <span>青（会議・打ち合わせ）</span>
+                            </button>
+                            <button type="button" class="color-option-item color-green" data-value="green" data-label="緑（休暇・外出）" onclick="selectColorOption(this)">
+                                <span class="color-swatch swatch-green"></span>
+                                <span>緑（休暇・外出）</span>
+                            </button>
+                            <button type="button" class="color-option-item color-amber" data-value="amber" data-label="黄色（注意・リマインド）" onclick="selectColorOption(this)">
+                                <span class="color-swatch swatch-amber"></span>
+                                <span>黄色（注意・リマインド）</span>
+                            </button>
+                            <button type="button" class="color-option-item color-rose" data-value="rose" data-label="赤（重要・締切）" onclick="selectColorOption(this)">
+                                <span class="color-swatch swatch-rose"></span>
+                                <span>赤（重要・締切）</span>
+                            </button>
+                            <button type="button" class="color-option-item color-purple" data-value="purple" data-label="紫（その他）" onclick="selectColorOption(this)">
+                                <span class="color-swatch swatch-purple"></span>
+                                <span>紫（その他）</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="compose-row">
+                <label class="compose-label" for="startTime">開始・終了<span class="required-mark">*</span>：</label>
+                <div class="compose-field-area datetime-pair">
+                    <input type="datetime-local" class="compose-input" id="startTime" name="startTime" title="開始日時" required>
+                    <input type="datetime-local" class="compose-input" id="endTime" name="endTime" title="終了日時" required>
+                </div>
+            </div>
+
+            <div class="compose-row">
+                <label class="compose-label" for="detail">詳細メモ：</label>
+                <div class="compose-field-area">
+                    <textarea class="compose-textarea" id="detail" name="detail"></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer-bar">
+                <button type="button" class="danger-pill-btn" id="deleteBtn" style="display:none;" onclick="deleteEvent()">削除</button>
+                <div class="modal-footer-right">
+                    <button type="button" class="white-pill-btn" onclick="closeEventModal()">キャンセル</button>
+                    <button type="submit" class="primary-pill-btn">保存</button>
+                </div>
+            </div>
+        </form>
     </div>
 </div>
 
 <!-- 共通スライドメニュー本体 -->
 <th:block th:replace="~{common :: sideMenu}"></th:block>
 
-<!-- Bootstrap 5 JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    const modal = new bootstrap.Modal(document.getElementById('eventModal'));
     const COLOR_LABELS = {
         sky: '水色（通常・業務）',
         blue: '青（会議・打ち合わせ）',
@@ -438,7 +674,7 @@
         document.getElementById('endTime').value = '';
         document.getElementById('detail').value = '';
         document.getElementById('deleteBtn').style.display = 'none';
-        modal.show();
+        document.getElementById('eventModal').classList.add('show');
     }
 
     function openEditModalFromEl(el) {
@@ -453,7 +689,12 @@
         document.getElementById('endTime').value = el.getAttribute('data-end') || '';
         document.getElementById('detail').value = el.getAttribute('data-detail') || '';
         document.getElementById('deleteBtn').style.display = 'inline-block';
-        modal.show();
+        document.getElementById('eventModal').classList.add('show');
+    }
+
+    function closeEventModal() {
+        document.getElementById('colorPickerMenu').classList.remove('show');
+        document.getElementById('eventModal').classList.remove('show');
     }
 
     function deleteEvent() {
