@@ -11,18 +11,39 @@
             color: #1e293b;
         }
         .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
             margin-bottom: 24px;
+            min-height: 44px;
         }
         .user-info {
             display: flex;
             align-items: center;
             gap: 20px;
             font-size: 1.05em;
+            z-index: 1;
         }
         .user-info a {
             color: #0f172a;
             font-weight: 600;
             text-decoration: none;
+        }
+
+        .page-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            font-weight: 600;
+            color: #0f172a;
+            text-align: center;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 8px;
+            margin: 0;
+            width: fit-content;
+            white-space: nowrap;
         }
 
         /* ヘッダーと表の間の絞り込みバー（丸みと影を連絡先登録画面に統一） */
@@ -45,45 +66,140 @@
             font-size: 0.95em;
             font-weight: 600;
             color: #334155;
-        }
-        .filter-item input[type="month"],
-        .filter-item select {
+        }   
+        .filter-item input[type="month"] {
+            -webkit-appearance: none;
+            appearance: none;
             padding: 6px 12px;
+            height: 40px;
             font-size: 0.95em;
             color: #0f172a;
             background-color: #f8fafc;
             border: 1.5px solid #cbd5e1;
             border-radius: 10px;
+            overflow: hidden;
+            box-sizing: border-box;
+            cursor: pointer;
             transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
         }
-        .filter-item input[type="month"]:focus,
-        .filter-item select:focus {
+        .filter-item input[type="month"]:focus {
             outline: none;
             background-color: #ffffff;
             border-color: #2563eb;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
 
-        /* テーブルコンテナ（横スクロール対応・角丸カード） */
+        /* ▼ カスタム角丸プルダウン ▼ */
+        .native-hidden-select {
+            display: none;
+        }
+        .custom-select-wrapper {
+            position: relative;
+            min-width: 175px;
+            user-select: none;
+        }
+        .custom-select-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #ffffff;
+            color: #0f172a;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 6px 14px;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            height: 40px;
+            box-sizing: border-box;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .custom-select-wrapper.open .custom-select-trigger,
+        .custom-select-trigger:hover {
+            border-color: #2563eb;
+        }
+        .custom-select-wrapper.open .custom-select-trigger {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .custom-arrow {
+            width: 15px;
+            height: 15px;
+            margin-left: 10px;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+            stroke: #475569;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .custom-select-wrapper.open .custom-arrow {
+            transform: rotate(180deg);
+        }
+        .custom-options {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background-color: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+            z-index: 120;
+            overflow: hidden;
+            padding: 4px 0;
+        }
+        .custom-select-wrapper.open .custom-options {
+            display: block;
+        }
+        .custom-option {
+            padding: 8px 14px;
+            font-size: 0.95em;
+            color: #1e293b;
+            cursor: pointer;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .custom-option:hover {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+        }
+        .custom-option.selected {
+            background-color: #2563eb;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+/* テーブルコンテナ（横スクロール対応・角丸カード） */
         .table-container {
             width: 100%;
             overflow-x: auto;
             background-color: #ffffff;
             border: 1px solid #cbd5e1;
-            border-radius: 12px;
+            border-radius: 14px;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
         }
         table {
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             white-space: nowrap;
             width: max-content;
         }
         th, td {
-            border: 1px solid #cbd5e1;
+            border-right: 1px solid #cbd5e1;
+            border-bottom: 1px solid #cbd5e1;
             padding: 7px 11px;
             text-align: center;
             font-size: 0.9em;
             color: #1e293b;
+            background-color: #ffffff;
+        }
+        th:first-child, td:first-child {
+            border-left: 1px solid #cbd5e1;
+        }
+        thead tr:first-child th {
+            border-top: 1px solid #cbd5e1;
         }
         th {
             background-color: #f1f5f9;
@@ -92,6 +208,20 @@
             position: sticky;
             top: 0;
             z-index: 10;
+        }
+
+        /* 表の四隅に丸みをつける */
+        thead tr:first-child th:first-child {
+            border-top-left-radius: 12px;
+        }
+        thead tr:first-child th:last-child {
+            border-top-right-radius: 12px;
+        }
+        tbody tr:last-child td.col-item {
+            border-bottom-left-radius: 12px;
+        }
+        tbody tr:last-child td:last-child {
+            border-bottom-right-radius: 12px;
         }
 
         /* 固定列のスタイリング */
@@ -140,6 +270,7 @@
         }
     </style>
 </head>
+
 <body>
 <div class="main-content">
     <!-- 上部ヘッダー（連絡先登録画面と同じ位置・余白） -->
@@ -148,11 +279,12 @@
             <a>ID : <span th:if="${loginUser != null}" th:text="${loginUser.userId}">ユーザID</span></a>
             <a>名前 : <span th:if="${loginUser != null}" th:text="${loginUser.userName}">名前</span></a>
         </div>
+        <h1 class="page-title">勤務時間参照</h1>
         <!-- 共通三本線ボタンを呼び出し -->
         <button th:replace="~{common :: hamburgerBtn}"></button>
     </div>
 
-    <!-- ヘッダーと表の間の選択バー（年月・部署・勤務地） -->
+<!-- ヘッダーと表の間の選択バー（年月・部署・勤務地） -->
     <div class="filter-bar">
         <form id="filterForm" th:action="@{/working_time}" method="get" style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 0;">
             <div class="filter-item">
@@ -161,23 +293,41 @@
             </div>
             <div class="filter-item">
                 <label for="departmentId">部署:</label>
-                <select id="departmentId" name="departmentId" onchange="this.form.submit()">
+                <select id="departmentId" name="departmentId" class="native-hidden-select" onchange="this.form.submit()">
                     <option value="">全部署</option>
                     <option th:each="d : ${deptList}"
                             th:value="${d['id']}"
                             th:text="${d['name']}"
                             th:selected="${selectedDepartment == d['id']}"></option>
                 </select>
+                <div class="custom-select-wrapper" data-target="departmentId">
+                    <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
+                        <span class="custom-select-label">全部署</span>
+                        <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                    <div class="custom-options" role="listbox"></div>
+                </div>
             </div>
             <div class="filter-item">
                 <label for="workLocationId">勤務地:</label>
-                <select id="workLocationId" name="workLocationId" onchange="this.form.submit()">
+                <select id="workLocationId" name="workLocationId" class="native-hidden-select" onchange="this.form.submit()">
                     <option value="">全勤務地</option>
                     <option th:each="l : ${locList}"
                             th:value="${l['id']}"
                             th:text="${l['name']}"
                             th:selected="${selectedWorkLocation == l['id']}"></option>
                 </select>
+                <div class="custom-select-wrapper" data-target="workLocationId">
+                    <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
+                        <span class="custom-select-label">全勤務地</span>
+                        <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                    <div class="custom-options" role="listbox"></div>
+                </div>
             </div>
         </form>
     </div>
@@ -264,5 +414,72 @@
 
 <!-- 共通水色スライドメニューを呼び出し -->
 <th:block th:replace="~{common :: sideMenu}"></th:block>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const wrappers = document.querySelectorAll('.custom-select-wrapper');
+
+        wrappers.forEach(wrapper => {
+            const selectId = wrapper.getAttribute('data-target');
+            const selectEl = document.getElementById(selectId);
+            const trigger = wrapper.querySelector('.custom-select-trigger');
+            const labelEl = wrapper.querySelector('.custom-select-label');
+            const optionsContainer = wrapper.querySelector('.custom-options');
+
+            if (!selectEl || !trigger || !labelEl || !optionsContainer) return;
+
+            Array.from(selectEl.options).forEach(opt => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'custom-option';
+                optionDiv.textContent = opt.textContent;
+                optionDiv.setAttribute('role', 'option');
+                optionDiv.setAttribute('data-value', opt.value);
+
+                if (opt.selected) {
+                    optionDiv.classList.add('selected');
+                    labelEl.textContent = opt.textContent;
+                }
+
+                optionDiv.addEventListener('click', e => {
+                    e.stopPropagation();
+                    selectEl.value = opt.value;
+                    labelEl.textContent = opt.textContent;
+
+                    optionsContainer.querySelectorAll('.custom-option').forEach(o => o.classList.remove('selected'));
+                    optionDiv.classList.add('selected');
+
+                    wrapper.classList.remove('open');
+                    trigger.setAttribute('aria-expanded', 'false');
+
+                    selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            trigger.addEventListener('click', e => {
+                e.stopPropagation();
+                const isOpen = wrapper.classList.contains('open');
+                wrappers.forEach(w => {
+                    w.classList.remove('open');
+                    const t = w.querySelector('.custom-select-trigger');
+                    if (t) t.setAttribute('aria-expanded', 'false');
+                });
+                if (!isOpen) {
+                    wrapper.classList.add('open');
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+
+        document.addEventListener('click', () => {
+            wrappers.forEach(w => {
+                w.classList.remove('open');
+                const t = w.querySelector('.custom-select-trigger');
+                if (t) t.setAttribute('aria-expanded', 'false');
+            });
+        });
+    });
+</script>
 </body>
 </html>

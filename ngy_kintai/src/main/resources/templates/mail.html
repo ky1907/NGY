@@ -11,13 +11,19 @@
             color: #1e293b;
         }
         .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
             margin-bottom: 24px;
+            min-height: 44px;
         }
         .user-info {
             display: flex;
             align-items: center;
             gap: 20px;
             font-size: 1.05em;
+            z-index: 1;
         }
         .user-info a {
             color: #0f172a;
@@ -33,6 +39,21 @@
             max-width: 1440px;
             margin: 6px auto 0;
             box-sizing: border-box;
+        }
+
+        .page-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            font-weight: 600;
+            color: #0f172a;
+            text-align: center;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 8px;
+            margin: 0;
+            width: fit-content;
+            white-space: nowrap;
         }
 
         /* 左側メニューカード */
@@ -169,67 +190,81 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.4);
+            background: rgba(15, 23, 42, 0.45);
             z-index: 3000;
             justify-content: center;
             align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
         }
         .modal-overlay.show {
             display: flex;
         }
 
-        /* モーダル本体（作成・受信詳細・送信詳細共通） */
+        /* モーダル本体（大きめサイズ・作成／受信詳細／送信詳細共通） */
         .mail-modal-box {
-            width: 560px;
-            max-width: 92vw;
+            width: 720px;
+            max-width: 94vw;
+            max-height: 88vh;
+            overflow-y: auto;
             background-color: #ffffff;
             border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            padding: 22px 26px 24px;
-            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+            border-radius: 14px;
+            padding: 26px 32px 28px;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
             position: relative;
+            box-sizing: border-box;
         }
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 18px;
-            padding-bottom: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
             border-bottom: 2px solid #e2e8f0;
         }
         .modal-title {
-            font-size: 1.35em;
+            font-size: 1.45em;
             font-weight: 600;
             margin: 0;
             color: #0f172a;
         }
         .modal-close-btn {
-            background: none;
-            border: none;
-            font-size: 1.8em;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            font-size: 1.5em;
             line-height: 1;
             cursor: pointer;
             color: #475569;
-            padding: 0 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
         }
         .modal-close-btn:hover {
+            background-color: #e2e8f0;
             color: #0f172a;
         }
 
         /* 詳細モーダル内の表レイアウト（受信メール・送信メール） */
         .detail-table {
             width: 100%;
-            border-collapse: collapse;
-            border-top: 1.5px solid #cbd5e1;
-            border-bottom: 1.5px solid #cbd5e1;
-            margin-bottom: 18px;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
         }
         .detail-table th {
-            width: 105px;
-            padding: 10px 12px;
+            width: 120px;
+            padding: 12px 16px;
             text-align: center;
             font-weight: 600;
-            font-size: 1em;
+            font-size: 1.05em;
             background-color: #f8fafc;
             border-bottom: 1px solid #cbd5e1;
             border-right: 1px solid #cbd5e1;
@@ -237,31 +272,39 @@
             vertical-align: top;
         }
         .detail-table td {
-            padding: 10px 14px;
-            font-size: 1em;
+            padding: 12px 16px;
+            font-size: 1.05em;
             border-bottom: 1px solid #cbd5e1;
             color: #0f172a;
             word-break: break-word;
+            background-color: #ffffff;
+        }
+        .detail-table tr:last-child th,
+        .detail-table tr:last-child td {
+            border-bottom: none;
         }
         .detail-body-cell {
-            height: 170px;
+            min-height: 240px;
+            max-height: 360px;
             vertical-align: top;
             white-space: pre-wrap;
             overflow-y: auto;
+            line-height: 1.65;
+            font-size: 1.03em;
         }
 
         /* メール作成フォームレイアウト */
         .compose-row {
             display: flex;
             align-items: flex-start;
-            margin-bottom: 14px;
-            gap: 10px;
+            margin-bottom: 18px;
+            gap: 12px;
         }
         .compose-label {
-            width: 110px;
+            width: 125px;
             text-align: right;
-            padding-top: 8px;
-            font-size: 1em;
+            padding-top: 10px;
+            font-size: 1.05em;
             font-weight: 600;
             color: #334155;
             flex-shrink: 0;
@@ -271,14 +314,19 @@
             font-weight: bold;
         }
         .compose-input {
-            width: 240px;
-            padding: 8px 12px;
+            flex: 1;
+            padding: 10px 14px;
             border: 1.5px solid #cbd5e1;
             border-radius: 10px;
             background-color: #f8fafc;
-            font-size: 0.98em;
+            font-size: 1.02em;
             color: #0f172a;
+            box-sizing: border-box;
             transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+        }
+        .compose-input.recipient-input {
+            flex: 0 0 260px;
+            max-width: 100%;
         }
         .compose-input:focus,
         .compose-textarea:focus {
@@ -287,28 +335,43 @@
             border-color: #2563eb;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
-        .compose-textarea {
+        .compose-body-wrap {
             flex: 1;
-            height: 170px;
-            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .compose-textarea {
+            width: 100%;
+            min-height: 240px;
+            height: 250px;
+            padding: 12px 14px;
             border: 1.5px solid #cbd5e1;
             border-radius: 10px;
             background-color: #f8fafc;
-            font-size: 0.98em;
+            font-size: 1.02em;
+            line-height: 1.6;
             color: #0f172a;
             resize: vertical;
+            box-sizing: border-box;
             transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+        }
+        .char-counter {
+            text-align: right;
+            font-size: 0.88em;
+            color: #64748b;
         }
         .white-pill-btn {
             background-color: #f8fafc;
             border: 1.5px solid #cbd5e1;
             border-radius: 10px;
-            padding: 7px 20px;
-            font-size: 0.98em;
+            padding: 9px 22px;
+            font-size: 1em;
             font-weight: 600;
             cursor: pointer;
             color: #1e293b;
             transition: all 0.15s;
+            flex-shrink: 0;
         }
         .white-pill-btn:hover {
             background-color: #e2e8f0;
@@ -317,8 +380,8 @@
             background-color: #2563eb;
             border: none;
             border-radius: 10px;
-            padding: 8px 24px;
-            font-size: 0.98em;
+            padding: 10px 28px;
+            font-size: 1.05em;
             font-weight: 600;
             cursor: pointer;
             color: #ffffff;
@@ -331,21 +394,28 @@
         .modal-footer-right {
             display: flex;
             justify-content: flex-end;
-            margin-top: 10px;
+            gap: 12px;
+            margin-top: 12px;
         }
 
         /* 宛先検索サブモーダル */
         .search-modal-box {
-            width: 440px;
-            max-width: 90vw;
+            width: 520px;
+            max-width: 92vw;
+            max-height: 82vh;
+            display: flex;
+            flex-direction: column;
             background-color: #ffffff;
             border: 1px solid #cbd5e1;
-            padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 14px 36px rgba(15, 23, 42, 0.28);
+            box-sizing: border-box;
         }
         .user-select-list {
-            max-height: 260px;
+            flex: 1;
+            min-height: 240px;
+            max-height: 360px;
             overflow-y: auto;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
@@ -355,8 +425,13 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 12px;
+            padding: 10px 14px;
             border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .user-select-item:hover {
+            background-color: #eff6ff;
         }
         .user-select-item:last-child {
             border-bottom: none;
@@ -371,6 +446,7 @@
             <a>ID : <span th:if="${loginUser != null}" th:text="${loginUser.userId}">ユーザID</span></a>
             <a>名前 : <span th:if="${loginUser != null}" th:text="${loginUser.userName}">名前</span></a>
         </div>
+        <h1 class="page-title">メールBOX</h1>
         <th:block th:replace="~{common :: hamburgerBtn}"></th:block>
     </div>
 
@@ -449,7 +525,7 @@
 </div>
 
 <!-- ① 最前面モーダル：メール作成 -->
-<div id="composeModal" class="modal-overlay">
+<div id="composeModal" class="modal-overlay" onclick="handleOverlayClick(event, 'composeModal')">
     <div class="mail-modal-box">
         <div class="modal-header">
             <h3 class="modal-title">メール作成</h3>
@@ -458,16 +534,19 @@
         <form th:action="@{/mail/send}" method="post">
             <div class="compose-row">
                 <label class="compose-label" for="compose-receiverUserId">宛先<span class="required-mark">*</span>：</label>
-                <input type="text" id="compose-receiverUserId" name="receiverUserId" maxlength="8" class="compose-input" placeholder="ユーザID（8桁）" required>
+                <input type="text" id="compose-receiverUserId" name="receiverUserId" maxlength="8" class="compose-input recipient-input" placeholder="ユーザID（8桁）" required>
                 <button type="button" class="white-pill-btn" onclick="openUserSearchModal()">検索</button>
             </div>
             <div class="compose-row">
                 <label class="compose-label" for="compose-subject">タイトル<span class="required-mark">*</span>：</label>
-                <input type="text" id="compose-subject" name="subject" maxlength="32" class="compose-input" style="flex: 1;" required>
+                <input type="text" id="compose-subject" name="subject" maxlength="32" class="compose-input" placeholder="件名を入力（最大32文字）" required>
             </div>
             <div class="compose-row">
                 <label class="compose-label" for="compose-body">本文<span class="required-mark">*</span>：</label>
-                <textarea id="compose-body" name="body" maxlength="256" class="compose-textarea" required></textarea>
+                <div class="compose-body-wrap">
+                    <textarea id="compose-body" name="body" maxlength="256" class="compose-textarea" placeholder="本文を入力してください（最大256文字）" oninput="updateBodyCounter()" required></textarea>
+                    <div id="bodyCounter" class="char-counter">0 / 256文字</div>
+                </div>
             </div>
             <div class="modal-footer-right">
                 <button type="submit" class="primary-pill-btn">送信</button>
@@ -477,7 +556,7 @@
 </div>
 
 <!-- ② 最前面モーダル：受信メール詳細 -->
-<div id="inboxDetailModal" class="modal-overlay">
+<div id="inboxDetailModal" class="modal-overlay" onclick="handleOverlayClick(event, 'inboxDetailModal')">
     <div class="mail-modal-box">
         <div class="modal-header">
             <h3 class="modal-title">受信メール</h3>
@@ -498,13 +577,13 @@
             </tr>
         </table>
         <div class="modal-footer-right">
-            <button type="button" class="primary-pill-btn" onclick="replyFromInbox()">メール作成</button>
+            <button type="button" class="primary-pill-btn" onclick="replyFromInbox()">返信を作成</button>
         </div>
     </div>
 </div>
 
 <!-- ③ 最前面モーダル：送信メール詳細 -->
-<div id="sentDetailModal" class="modal-overlay">
+<div id="sentDetailModal" class="modal-overlay" onclick="handleOverlayClick(event, 'sentDetailModal')">
     <div class="mail-modal-box">
         <div class="modal-header">
             <h3 class="modal-title">送信メール</h3>
@@ -528,18 +607,21 @@
 </div>
 
 <!-- ④ 宛先検索モーダル -->
-<div id="userSearchModal" class="modal-overlay" style="z-index: 3100;">
+<div id="userSearchModal" class="modal-overlay" style="z-index: 3100;" onclick="handleOverlayClick(event, 'userSearchModal')">
     <div class="search-modal-box">
-        <div class="modal-header" style="margin-bottom: 10px;">
-            <h4 style="margin: 0; color: #0f172a;">宛先ユーザ検索</h4>
-            <button type="button" class="modal-close-btn" onclick="closeModal('userSearchModal')" style="font-size: 1.4em;">×</button>
+        <div class="modal-header" style="margin-bottom: 12px;">
+            <h4 style="margin: 0; font-size: 1.2em; color: #0f172a;">宛先ユーザ検索</h4>
+            <button type="button" class="modal-close-btn" onclick="closeModal('userSearchModal')" title="閉じる">×</button>
         </div>
-        <input type="text" id="userFilterInput" placeholder="IDまたは名前で絞り込み" style="width: 100%; padding: 8px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; background-color: #f8fafc; box-sizing: border-box;" oninput="filterUsers()">
+        <input type="text" id="userFilterInput" placeholder="IDまたは名前で絞り込み" style="width: 100%; padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; background-color: #f8fafc; font-size: 1em; box-sizing: border-box;" oninput="filterUsers()">
         <div class="user-select-list" id="userSelectList">
-            <div class="user-select-item" th:each="u : ${userList}" th:attr="data-search=${u.userId + ' ' + u.userName}">
-                <span th:text="${u.userId + ' : ' + u.userName}"></span>
-                <button type="button" class="white-pill-btn" style="padding: 4px 12px; font-size: 0.9em;"
-                        th:attr="data-id=${u.userId}" onclick="selectReceiver(this.getAttribute('data-id'))">選択</button>
+            <div class="user-select-item" th:each="u : ${userList}"
+                 th:attr="data-search=${u.userId + ' ' + u.userName},data-id=${u.userId}"
+                 onclick="selectReceiver(this.getAttribute('data-id'))">
+                <span th:text="${u.userId + ' : ' + u.userName}" style="font-weight: 500;"></span>
+                <button type="button" class="white-pill-btn" style="padding: 5px 14px; font-size: 0.9em;"
+                        th:attr="data-id=${u.userId}"
+                        onclick="event.stopPropagation(); selectReceiver(this.getAttribute('data-id'))">選択</button>
             </div>
         </div>
     </div>
@@ -572,12 +654,28 @@
         }
     }
 
+    function updateBodyCounter() {
+        const bodyEl = document.getElementById('compose-body');
+        const counterEl = document.getElementById('bodyCounter');
+        if (!bodyEl || !counterEl) return;
+        const maxLen = bodyEl.maxLength || 256;
+        counterEl.textContent = `${bodyEl.value.length} / ${maxLen}文字`;
+    }
+
     // メール新規作成モーダルを開く
     function openComposeModal(defaultReceiverId = '', defaultSubject = '') {
         document.getElementById('compose-receiverUserId').value = defaultReceiverId;
         document.getElementById('compose-subject').value = defaultSubject.slice(0, 32);
         document.getElementById('compose-body').value = '';
+        updateBodyCounter();
         document.getElementById('composeModal').classList.add('show');
+        setTimeout(() => {
+            if (!defaultReceiverId) {
+                document.getElementById('compose-receiverUserId').focus();
+            } else {
+                document.getElementById('compose-body').focus();
+            }
+        }, 50);
     }
 
     // 受信メール詳細モーダルを開く
@@ -591,7 +689,7 @@
         document.getElementById('inboxDetailModal').classList.add('show');
     }
 
-    // 受信メール詳細の「メール作成」ボタンから返信作成画面を開く
+    // 受信メール詳細から返信作成画面を開く
     function replyFromInbox() {
         closeModal('inboxDetailModal');
         const reSubject = currentReplySubject ? ('Re:' + currentReplySubject).slice(0, 32) : '';
@@ -610,11 +708,18 @@
         document.getElementById(id).classList.remove('show');
     }
 
+    function handleOverlayClick(event, modalId) {
+        if (event.target.id === modalId) {
+            closeModal(modalId);
+        }
+    }
+
     // 宛先検索モーダル関連
     function openUserSearchModal() {
         document.getElementById('userFilterInput').value = '';
         filterUsers();
         document.getElementById('userSearchModal').classList.add('show');
+        setTimeout(() => document.getElementById('userFilterInput').focus(), 50);
     }
 
     function filterUsers() {
@@ -628,7 +733,14 @@
     function selectReceiver(userId) {
         document.getElementById('compose-receiverUserId').value = userId;
         closeModal('userSearchModal');
+        document.getElementById('compose-subject').focus();
     }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            ['userSearchModal', 'composeModal', 'inboxDetailModal', 'sentDetailModal'].forEach(closeModal);
+        }
+    });
 </script>
 </body>
 </html>

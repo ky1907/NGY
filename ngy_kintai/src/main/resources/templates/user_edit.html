@@ -11,18 +11,38 @@
             color: #1e293b;
         }
         .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
             margin-bottom: 24px;
+            min-height: 44px;
         }
         .user-info {
             display: flex;
             align-items: center;
             gap: 20px;
             font-size: 1.05em;
+            z-index: 1;
         }
         .user-info a {
             color: #0f172a;
             font-weight: 600;
             text-decoration: none;
+        }
+        .page-title {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            font-weight: 600;
+            color: #0f172a;
+            text-align: center;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 8px;
+            margin: 0;
+            width: fit-content;
+            white-space: nowrap;
         }
 
         .main-wrapper { max-width: 1050px; margin: 0 auto; }
@@ -136,6 +156,88 @@
         }
         .field-input::placeholder { color: #94a3b8; }
 
+        /* ▼ カスタム角丸プルダウン ▼ */
+        .native-hidden-select {
+            display: none;
+        }
+        .custom-select-wrapper {
+            position: relative;
+            flex: 1;
+            user-select: none;
+        }
+        .custom-select-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #f8fafc;
+            color: #0f172a;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            height: 40px;
+            box-sizing: border-box;
+            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+        }
+        .custom-select-wrapper.open .custom-select-trigger,
+        .custom-select-trigger:hover {
+            background-color: #ffffff;
+            border-color: #2563eb;
+        }
+        .custom-select-wrapper.open .custom-select-trigger {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        .custom-arrow {
+            width: 15px;
+            height: 15px;
+            margin-left: 10px;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+            stroke: #475569;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .custom-select-wrapper.open .custom-arrow {
+            transform: rotate(180deg);
+        }
+        .custom-options {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background-color: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+            z-index: 120;
+            overflow: hidden;
+            padding: 4px 0;
+        }
+        .custom-select-wrapper.open .custom-options {
+            display: block;
+        }
+        .custom-option {
+            padding: 8px 14px;
+            font-size: 0.95em;
+            color: #1e293b;
+            cursor: pointer;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .custom-option:hover {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+        }
+        .custom-option.selected {
+            background-color: #2563eb;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
         .panel-footer { display: flex; justify-content: flex-end; margin-top: 20px; }
         .action-submit-btn {
             padding: 9px 28px;
@@ -207,9 +309,7 @@
             <a>ID : <span th:if="${loginUser != null}" th:text="${loginUser.userId}">ユーザID</span></a>
             <a>名前 : <span th:if="${loginUser != null}" th:text="${loginUser.userName}">名前</span></a>
         </div>
-
-
-            
+        <h1 class="page-title">ユーザ管理</h1>
         <!-- 共通三本線ボタンを呼び出し -->
         <button th:replace="~{common :: hamburgerBtn}"></button>
     </div>
@@ -229,11 +329,11 @@
                 <div id="panel-register" class="form-panel active">
                     <div class="panel-header">
                         <h3 class="panel-title">新規登録</h3>
-                                <div th:if="${errorMessage}" style="color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
-                                    th:text="${errorMessage}"></div>
-                                <div th:if="${successMessage}" style="color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
-                                    th:text="${successMessage}"></div>
                     </div>
+                    <div th:if="${errorMessage}" style="color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
+                        th:text="${errorMessage}"></div>
+                    <div th:if="${successMessage}" style="color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
+                        th:text="${successMessage}"></div>
                     <form th:action="@{/user_edit/save}" method="post" onsubmit="return confirmAdminRole('reg-role')">
                         <div class="field-row">
                             <div class="field-label-area"><span>ユーザID</span></div>
@@ -249,28 +349,55 @@
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>部署</span></div>
-                            <select name="departmentId" class="field-input" required>
+                            <select id="reg-departmentId" name="departmentId" class="native-hidden-select" required>
                                 <option th:each="d : ${deptList}"
                                         th:value="${d[0]}"
                                         th:text="${d[1]}"></option>
                             </select>
+                            <div class="custom-select-wrapper" data-target="reg-departmentId">
+                                <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
+                                    <span class="custom-select-label">選択してください</span>
+                                    <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="custom-options" role="listbox"></div>
+                            </div>
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>勤務地</span></div>
-                            <select name="workLocationId" class="field-input" required>
+                            <select id="reg-workLocationId" name="workLocationId" class="native-hidden-select" required>
                                 <option th:each="l : ${locList}"
                                         th:value="${l[0]}"
                                         th:text="${l[1]}"></option>
                             </select>
+                            <div class="custom-select-wrapper" data-target="reg-workLocationId">
+                                <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
+                                    <span class="custom-select-label">選択してください</span>
+                                    <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="custom-options" role="listbox"></div>
+                            </div>
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>役割</span></div>
-                            <select id="reg-role" name="roleId" class="field-input" required>
+                            <select id="reg-role" name="roleId" class="native-hidden-select" required>
                                 <option th:each="r : ${roleList}"
                                         th:value="${r[0]}"
                                         th:text="${r[1]}"
                                         th:selected="${r[0] == 'R02'}"></option>
                             </select>
+                            <div class="custom-select-wrapper" data-target="reg-role">
+                                <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
+                                    <span class="custom-select-label">選択してください</span>
+                                    <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="custom-options" role="listbox"></div>
+                            </div>
                         </div>
                         <div class="panel-footer">
                             <button type="submit" class="action-submit-btn">登録</button>
@@ -282,11 +409,11 @@
                 <div id="panel-edit" class="form-panel">
                     <div class="panel-header">
                         <h3 class="panel-title">編集</h3>
-                            <div th:if="${errorMessage}" style="color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
-                                th:text="${errorMessage}"></div>
-                            <div th:if="${successMessage}" style="color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
-                                th:text="${successMessage}"></div>
                     </div>
+                    <div th:if="${errorMessage}" style="color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
+                        th:text="${errorMessage}"></div>
+                    <div th:if="${successMessage}" style="color: #059669; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-weight: 600;"
+                        th:text="${successMessage}"></div>
                     <form th:action="@{/user_edit/edit}" method="post" onsubmit="return editAdminRole('edit-role')">
                         <div class="field-row">
                             <div class="field-label-area">
@@ -305,27 +432,54 @@
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>部署</span></div>
-                            <select id="edit-departmentId" name="departmentId" class="field-input" required>
+                            <select id="edit-departmentId" name="departmentId" class="native-hidden-select" required>
                                 <option th:each="d : ${deptList}"
                                         th:value="${d[0]}"
                                         th:text="${d[1]}"></option>
                             </select>
+                            <div class="custom-select-wrapper" data-target="edit-departmentId">
+                                <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
+                                    <span class="custom-select-label">選択してください</span>
+                                    <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="custom-options" role="listbox"></div>
+                            </div>
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>勤務地</span></div>
-                            <select id="edit-workLocationId" name="workLocationId" class="field-input" required>
+                            <select id="edit-workLocationId" name="workLocationId" class="native-hidden-select" required>
                                 <option th:each="l : ${locList}"
                                         th:value="${l[0]}"
                                         th:text="${l[1]}"></option>
                             </select>
+                            <div class="custom-select-wrapper" data-target="edit-workLocationId">
+                                <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
+                                    <span class="custom-select-label">選択してください</span>
+                                    <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="custom-options" role="listbox"></div>
+                            </div>
                         </div>
                         <div class="field-row">
                             <div class="field-label-area"><span>役割</span></div>
-                            <select id="edit-role" name="roleId" class="field-input" required>
+                            <select id="edit-role" name="roleId" class="native-hidden-select" required>
                                 <option th:each="r : ${roleList}"
                                         th:value="${r[0]}"
                                         th:text="${r[1]}"></option>
                             </select>
+                            <div class="custom-select-wrapper" data-target="edit-role">
+                                <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
+                                    <span class="custom-select-label">選択してください</span>
+                                    <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="custom-options" role="listbox"></div>
+                            </div>
                         </div>
                         <div class="panel-footer">
                             <button type="submit" class="action-edit-submit-btn">変更</button>
@@ -398,6 +552,99 @@
 <th:block th:replace="~{common :: sideMenu}"></th:block>
 
 <script>
+    function syncCustomSelect(selectId) {
+        const selectEl = document.getElementById(selectId);
+        const wrapper = document.querySelector('.custom-select-wrapper[data-target="' + selectId + '"]');
+        if (!selectEl || !wrapper) return;
+
+        const labelEl = wrapper.querySelector('.custom-select-label');
+        const optionDivs = wrapper.querySelectorAll('.custom-option');
+        let matchedText = '';
+
+        optionDivs.forEach(optDiv => {
+            const val = optDiv.getAttribute('data-value');
+            if (val === selectEl.value) {
+                optDiv.classList.add('selected');
+                matchedText = optDiv.textContent;
+            } else {
+                optDiv.classList.remove('selected');
+            }
+        });
+
+        if (labelEl) {
+            labelEl.textContent = matchedText || (selectEl.options[0] ? selectEl.options[0].textContent : '');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const wrappers = document.querySelectorAll('.custom-select-wrapper');
+
+        wrappers.forEach(wrapper => {
+            const selectId = wrapper.getAttribute('data-target');
+            const selectEl = document.getElementById(selectId);
+            const trigger = wrapper.querySelector('.custom-select-trigger');
+            const labelEl = wrapper.querySelector('.custom-select-label');
+            const optionsContainer = wrapper.querySelector('.custom-options');
+
+            if (!selectEl || !trigger || !labelEl || !optionsContainer) return;
+
+            Array.from(selectEl.options).forEach(opt => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'custom-option';
+                optionDiv.textContent = opt.textContent;
+                optionDiv.setAttribute('role', 'option');
+                optionDiv.setAttribute('data-value', opt.value);
+
+                if (opt.selected) {
+                    optionDiv.classList.add('selected');
+                    labelEl.textContent = opt.textContent;
+                }
+
+                optionDiv.addEventListener('click', e => {
+                    e.stopPropagation();
+                    selectEl.value = opt.value;
+                    labelEl.textContent = opt.textContent;
+
+                    optionsContainer.querySelectorAll('.custom-option').forEach(o => o.classList.remove('selected'));
+                    optionDiv.classList.add('selected');
+
+                    wrapper.classList.remove('open');
+                    trigger.setAttribute('aria-expanded', 'false');
+
+                    selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            if (selectEl.options.length > 0 && !labelEl.textContent.trim()) {
+                labelEl.textContent = selectEl.options[0].textContent;
+            }
+
+            trigger.addEventListener('click', e => {
+                e.stopPropagation();
+                const isOpen = wrapper.classList.contains('open');
+                wrappers.forEach(w => {
+                    w.classList.remove('open');
+                    const t = w.querySelector('.custom-select-trigger');
+                    if (t) t.setAttribute('aria-expanded', 'false');
+                });
+                if (!isOpen) {
+                    wrapper.classList.add('open');
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+            });
+        });
+
+        document.addEventListener('click', () => {
+            wrappers.forEach(w => {
+                w.classList.remove('open');
+                const t = w.querySelector('.custom-select-trigger');
+                if (t) t.setAttribute('aria-expanded', 'false');
+            });
+        });
+    });
+
     function switchMode(mode) {
         document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
         document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
@@ -441,6 +688,9 @@
             document.getElementById('edit-departmentId').value = deptId;
             document.getElementById('edit-workLocationId').value = locId;
             document.getElementById('edit-role').value = roleId;
+            syncCustomSelect('edit-departmentId');
+            syncCustomSelect('edit-workLocationId');
+            syncCustomSelect('edit-role');
         } else if (prefix === 'del') {
             document.getElementById('del-userName').value = name;
             document.getElementById('del-departmentId').value = deptName;
