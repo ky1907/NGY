@@ -16,12 +16,12 @@
             min-height: 100vh;
             padding: 20px 30px 30px;
         }
-        /* 上部ヘッダー */
+        /* 上部ヘッダー（左：ユーザID・名前、中央：部署内勤務状況、右：三本線ボタン） */
         .top-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 18px;
+            margin-bottom: 24px;
             position: relative;
         }
         .user-info {
@@ -48,74 +48,97 @@
             color: #0f172a;
             margin: 0;
         }
-        /* 絞り込みエリア */
+
+        /* ヘッダーと表の間の絞り込みバー */
         .filter-bar {
             display: flex;
+            gap: 18px;
             align-items: center;
-            gap: 16px;
-            margin-left: 1%;
-            margin-bottom: 16px;
             flex-wrap: wrap;
-        }
-        .current-dept-label {
             background-color: #ffffff;
+            padding: 14px 22px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            margin-bottom: 18px;
+        }
+        /* 「部署:」の左側に表示する現在表示中の部署名 */
+        .current-dept-display {
+            font-size: 1.2em;
+            font-weight: 700;
             color: #0f172a;
+            padding: 6px 14px;
+            background-color: #f1f5f9;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
-            padding: 8px 18px;
-            font-size: 1.25em;
+            margin-right: 4px;
+        }
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95em;
             font-weight: 600;
-            margin-right: 6px;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+            color: #334155;
+        }
+        .dept-badge {
+            padding: 6px 12px;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #0f172a;
+            background-color: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
         }
 
-        /* ▼ カスタム角丸プルダウン ▼ */
+        /* ▼ 勤務地登録と同じカスタム角丸プルダウン ▼ */
         .custom-select-wrapper {
             position: relative;
-            min-width: 210px;
+            min-width: 155px;
             user-select: none;
         }
         .custom-select-trigger {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background-color: #ffffff;
-            color: #0f172a;
+            height: 38px;
+            background-color: #f8fafc;
             border: 1.5px solid #cbd5e1;
             border-radius: 10px;
-            padding: 8px 16px 8px 18px;
-            font-size: 1.15em;
+            padding: 0 12px;
+            font-size: 0.95em;
             font-weight: 500;
+            color: #0f172a;
             cursor: pointer;
-            height: 46px;
             box-sizing: border-box;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-            transition: border-color 0.2s, box-shadow 0.2s;
+            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
         }
         .custom-select-wrapper.open .custom-select-trigger,
         .custom-select-trigger:hover {
+            background-color: #ffffff;
             border-color: #2563eb;
         }
         .custom-select-wrapper.open .custom-select-trigger {
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
         .custom-arrow {
-            width: 16px;
-            height: 16px;
-            margin-left: 12px;
+            width: 15px;
+            height: 15px;
+            margin-left: 10px;
             transition: transform 0.2s;
             flex-shrink: 0;
         }
         .custom-select-wrapper.open .custom-arrow {
             transform: rotate(180deg);
         }
-        /* 開いたときの選択肢リスト（ここも角丸） */
+        /* 開いたときの選択肢リスト（角丸） */
         .custom-options {
             display: none;
             position: absolute;
             top: calc(100% + 6px);
             left: 0;
-            right: 0;
+            min-width: 100%;
+            white-space: nowrap;
             background-color: #ffffff;
             border: 1.5px solid #cbd5e1;
             border-radius: 10px;
@@ -128,8 +151,9 @@
             display: block;
         }
         .custom-option {
-            padding: 10px 18px;
-            font-size: 1.1em;
+            padding: 9px 14px;
+            font-size: 0.95em;
+            font-weight: 500;
             color: #1e293b;
             cursor: pointer;
             transition: background-color 0.15s, color 0.15s;
@@ -153,7 +177,7 @@
             overflow: hidden;
             width: 100%;
             flex: 1;
-            min-height: calc(100vh - 155px);
+            min-height: calc(100vh - 165px);
             display: flex;
             flex-direction: column;
         }
@@ -219,64 +243,77 @@
         <button th:replace="~{common :: hamburgerBtn}"></button>
     </div>
 
-    <!-- 選択式絞り込みフォーム -->
-    <form id="filterForm" th:action="@{/working_status}" method="get" class="filter-bar">
-        <!-- 今見ている部署名 -->
-        <span class="current-dept-label" th:text="${currentDepartmentName}">部署名</span>
+    <!-- ヘッダーと表の間の選択バー -->
+    <div class="filter-bar">
+        <!-- 「部署:」の左側に現在表示している部署名を表示 -->
+        <span id="currentDeptDisplay" class="current-dept-display" th:text="${currentDepartmentName}">部署名</span>
 
-        <!-- 1. 勤務状況 カスタムプルダウン -->
-        <div class="custom-select-wrapper">
-            <input type="hidden" name="workStatusId" th:value="${selectedStatusId != null ? selectedStatusId : ''}">
-            <div class="custom-select-trigger">
-                <span class="selected-text">勤務状況</span>
-                <svg class="custom-arrow" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </div>
-            <div class="custom-options">
-                <div class="custom-option" data-value="" th:classappend="${selectedStatusId == null or selectedStatusId == ''} ? 'selected' : ''">勤務状況</div>
-                <div class="custom-option"
-                     th:each="st : ${statusMasterList}"
-                     th:data-value="${st.workStatusId}"
-                     th:text="${st.workStatusName}"
-                     th:classappend="${st.workStatusId == selectedStatusId} ? 'selected' : ''">
+        <form id="filterForm" th:action="@{/working_status}" method="get" style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 0;">
+            <!-- 部署（管理者は角丸プルダウン、一般は現在の部署名） -->
+            <div class="filter-item">
+                <label>部署:</label>
+                <span th:if="${!isAdmin}" class="dept-badge" th:text="${currentDepartmentName}">部署名</span>
+
+                <div th:if="${isAdmin}" class="custom-select-wrapper" data-target="dept">
+                    <input type="hidden" name="departmentId" th:value="${selectedDepartmentId != null ? selectedDepartmentId : ''}">
+                    <div class="custom-select-trigger">
+                        <span class="selected-text" th:text="${currentDepartmentName}">部署を選択</span>
+                        <svg class="custom-arrow" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                    <div class="custom-options">
+                        <div class="custom-option"
+                             th:each="dept : ${departmentMasterList}"
+                             th:data-value="${dept.departmentId}"
+                             th:text="${dept.departmentName}"
+                             th:classappend="${dept.departmentId == selectedDepartmentId} ? 'selected' : ''">
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- 2. 勤務場所を選ぶ カスタムプルダウン -->
-        <div class="custom-select-wrapper">
-            <input type="hidden" name="workLocationId" th:value="${selectedLocationId != null ? selectedLocationId : ''}">
-            <div class="custom-select-trigger">
-                <span class="selected-text">勤務場所を選ぶ</span>
-                <svg class="custom-arrow" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </div>
-            <div class="custom-options">
-                <div class="custom-option" data-value="" th:classappend="${selectedLocationId == null or selectedLocationId == ''} ? 'selected' : ''">勤務場所を選ぶ</div>
-                <div class="custom-option"
-                     th:each="loc : ${locationMasterList}"
-                     th:data-value="${loc.workLocationId}"
-                     th:text="${loc.workLocationName}"
-                     th:classappend="${loc.workLocationId == selectedLocationId} ? 'selected' : ''">
+            <!-- 勤務状況（角丸プルダウン） -->
+            <div class="filter-item">
+                <label>勤務状況:</label>
+                <div class="custom-select-wrapper">
+                    <input type="hidden" name="workStatusId" th:value="${selectedStatusId != null ? selectedStatusId : ''}">
+                    <div class="custom-select-trigger">
+                        <span class="selected-text">全勤務状況</span>
+                        <svg class="custom-arrow" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                    <div class="custom-options">
+                        <div class="custom-option" data-value="" th:classappend="${selectedStatusId == null or selectedStatusId == ''} ? 'selected' : ''">全勤務状況</div>
+                        <div class="custom-option"
+                             th:each="st : ${statusMasterList}"
+                             th:data-value="${st.workStatusId}"
+                             th:text="${st.workStatusName}"
+                             th:classappend="${st.workStatusId == selectedStatusId} ? 'selected' : ''">
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- 3. 部署選択 カスタムプルダウン（管理者のみ表示） -->
-        <div th:if="${isAdmin}" class="custom-select-wrapper">
-            <input type="hidden" name="departmentId" th:value="${selectedDepartmentId != null ? selectedDepartmentId : ''}">
-            <div class="custom-select-trigger">
-                <span class="selected-text">部署を選択</span>
-                <svg class="custom-arrow" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </div>
-            <div class="custom-options">
-                <div class="custom-option"
-                     th:each="dept : ${departmentMasterList}"
-                     th:data-value="${dept.departmentId}"
-                     th:text="${dept.departmentName}"
-                     th:classappend="${dept.departmentId == selectedDepartmentId} ? 'selected' : ''">
+            <!-- 勤務地（角丸プルダウン） -->
+            <div class="filter-item">
+                <label>勤務地:</label>
+                <div class="custom-select-wrapper">
+                    <input type="hidden" name="workLocationId" th:value="${selectedLocationId != null ? selectedLocationId : ''}">
+                    <div class="custom-select-trigger">
+                        <span class="selected-text">全勤務地</span>
+                        <svg class="custom-arrow" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                    <div class="custom-options">
+                        <div class="custom-option" data-value="" th:classappend="${selectedLocationId == null or selectedLocationId == ''} ? 'selected' : ''">全勤務地</div>
+                        <div class="custom-option"
+                             th:each="loc : ${locationMasterList}"
+                             th:data-value="${loc.workLocationId}"
+                             th:text="${loc.workLocationName}"
+                             th:classappend="${loc.workLocationId == selectedLocationId} ? 'selected' : ''">
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </form>
+        </form>
+    </div>
 
     <!-- 画面下端まで広がる一覧テーブル -->
     <div class="table-wrapper">
@@ -285,7 +322,7 @@
                 <tr>
                     <th class="col-name">名前</th>
                     <th class="col-status">勤怠状況</th>
-                    <th class="col-location">勤務場所</th>
+                    <th class="col-location">勤務地</th>
                     <th class="col-phone">電話番号</th>
                     <th class="col-email">メールアドレス</th>
                 </tr>
@@ -294,7 +331,7 @@
                 <tr th:each="row : ${statusList}">
                     <td th:text="${row.userName}">名前</td>
                     <td th:text="${row.workStatusName}">勤怠状況</td>
-                    <td th:text="${row.workLocationName}">勤務場所</td>
+                    <td th:text="${row.workLocationName}">勤務地</td>
                     <td th:text="${row.phoneNumber}">電話番号</td>
                     <td th:text="${row.emailAddress}">メールアドレス</td>
                 </tr>
@@ -320,7 +357,7 @@
         const hiddenInput = wrapper.querySelector('input[type="hidden"]');
         const options = wrapper.querySelectorAll('.custom-option');
 
-        // 初期選択中のテキストをボタンに反映
+        // 初期選択中のテキストを反映
         const initialSelected = wrapper.querySelector('.custom-option.selected');
         if (initialSelected) {
             textSpan.textContent = initialSelected.textContent;
@@ -340,6 +377,11 @@
             option.addEventListener('click', () => {
                 hiddenInput.value = option.getAttribute('data-value');
                 textSpan.textContent = option.textContent;
+                // 部署プルダウン変更時は左側の表示部署名も即座に更新
+                if (wrapper.getAttribute('data-target') === 'dept') {
+                    const deptDisplay = document.getElementById('currentDeptDisplay');
+                    if (deptDisplay) deptDisplay.textContent = option.textContent;
+                }
                 wrapper.classList.remove('open');
                 document.getElementById('filterForm').submit();
             });

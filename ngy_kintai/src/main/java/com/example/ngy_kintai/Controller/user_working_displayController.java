@@ -65,7 +65,7 @@ public class user_working_displayController {
         if (workLocationId == null || workLocationId.trim().isEmpty()) {
             model.addAttribute("loginUser", currentUser);
             model.addAttribute("locationList", locationList);
-            model.addAttribute("errorMessage", "勤務場所を選択してください");
+            model.addAttribute("errorMessage", "勤務地を選択してください");
             return "work_location";
         }
 
@@ -77,7 +77,7 @@ public class user_working_displayController {
 
         model.addAttribute("loginUser", currentUser);
         model.addAttribute("locationList", locationList);
-        model.addAttribute("completeMessage", "勤務場所を登録しました");
+        model.addAttribute("completeMessage", "勤務地を登録しました");
         return "work_location";
     }
 

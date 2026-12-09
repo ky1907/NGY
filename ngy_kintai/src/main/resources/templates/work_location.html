@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>勤務場所登録 - 勤怠管理システム</title>
+    <title>勤務地登録 - 勤怠管理システム</title>
     <!-- 共通CSSの読み込み -->
     <th:block th:replace="~{common :: menuStyle}"></th:block>
     <style>
@@ -199,13 +199,13 @@
     <div class="form-card">
         <form id="locationForm" th:action="@{/work_location}" method="post">
             <div>
-                <h1 class="form-title">勤務場所登録</h1>
+                <h1 class="form-title">勤務地登録</h1>
 
                 <!-- セレクトボックス直上に表示する赤字エラー -->
                 <div id="errorMsg" class="error-msg" th:text="${errorMessage != null ? errorMessage : ''}"></div>
 
                 <div class="form-row">
-                    <label>勤務場所<span class="req-star">＊</span>：</label>
+                    <label>勤務地<span class="req-star">＊</span>：</label>
                     <div class="custom-select-wrapper">
                         <input type="hidden" id="workLocationId" name="workLocationId"
                                th:value="${loginUser.workLocationId != null ? loginUser.workLocationId : ''}">
@@ -276,7 +276,7 @@
     document.getElementById('locationForm').addEventListener('submit', function (e) {
         if (!hiddenInput.value) {
             e.preventDefault();
-            document.getElementById('errorMsg').textContent = '勤務場所を選択してください';
+            document.getElementById('errorMsg').textContent = '勤務地を選択してください';
         }
     });
 </script>
