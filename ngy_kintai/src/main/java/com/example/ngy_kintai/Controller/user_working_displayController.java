@@ -231,8 +231,8 @@ public class user_working_displayController {
     }
 
     /**
-     * 国内番号（0始まりの10桁・11桁）はハイフン付きに整形し、
-     * それ以外（8〜9桁や海外番号12〜15桁など）はそのまま表示する
+     * 国内番号（0始まりの11桁）のみハイフン付き（000-0000-0000）に整形し、
+     * それ以外はそのまま表示する
      */
     private String formatPhoneNumber(String rawPhone) {
         if (rawPhone == null || rawPhone.isEmpty()) {
@@ -241,11 +241,6 @@ public class user_working_displayController {
         String digits = rawPhone.replaceAll("[^0-9]", "");
         if (digits.startsWith("0") && digits.length() == 11) {
             return digits.substring(0, 3) + "-" + digits.substring(3, 7) + "-" + digits.substring(7);
-        } else if (digits.startsWith("0") && digits.length() == 10) {
-            if (digits.startsWith("03") || digits.startsWith("06")) {
-                return digits.substring(0, 2) + "-" + digits.substring(2, 6) + "-" + digits.substring(6);
-            }
-            return digits.substring(0, 3) + "-" + digits.substring(3, 6) + "-" + digits.substring(6);
         }
         return digits;
     }
