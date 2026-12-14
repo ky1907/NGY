@@ -13,9 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,7 +31,7 @@ public class user_editController {
         return loginUser != null && "R01".equals(loginUser.getRoleId());
     }
 
-// マスタテーブルから表示順を保ったリスト（各要素は [id, name] の Object[]）を取得
+    // マスタテーブルから表示順を保ったリスト（各要素は [id, name] の Object[]）を取得
     @SuppressWarnings("unchecked")
     private List<Object[]> fetchMasterRows(String sql) {
         return entityManager.createNativeQuery(sql).getResultList();
@@ -81,7 +79,7 @@ public class user_editController {
         return "user_edit";
     }
 
-    // ユーザ新規登録処理
+    // ユーザ新規登録処理（ID・名前・パスワード・部署・役割のみ登録し、勤務地は未設定）
     @PostMapping("/user_edit/save")
     public String saveUser(@ModelAttribute("userForm") user_Entity form,
                            HttpSession session,
@@ -91,6 +89,7 @@ public class user_editController {
 
         String targetId = form.getUserId() != null ? form.getUserId().trim() : "";
         form.setUserId(targetId);
+        form.setWorkLocationId(null);
 
         if (targetId.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "ユーザIDを入力してください。");
@@ -142,7 +141,9 @@ public class user_editController {
             existing.setPhoneNumber(form.getPhoneNumber());
         }
         existing.setDepartmentId(form.getDepartmentId());
-        existing.setWorkLocationId(form.getWorkLocationId());
+        if (form.getWorkLocationId() != null && !form.getWorkLocationId().isBlank()) {
+            existing.setWorkLocationId(form.getWorkLocationId());
+        }
         existing.setRoleId(form.getRoleId());
         existing.setUpdatedAt(now);
         userRepository.save(existing);

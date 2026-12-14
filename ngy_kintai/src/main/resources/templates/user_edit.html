@@ -325,7 +325,7 @@
 
             <!-- 右側の入力パネルエリア（初期表示は新規登録） -->
             <div class="panel-area">
-                <!-- 1. 新規登録パネル（初期表示） -->
+                <!-- 1. 新規登録パネル（初期表示：ID・名前・パスワード・部署・役割のみ） -->
                 <div id="panel-register" class="form-panel active">
                     <div class="panel-header">
                         <h3 class="panel-title">新規登録</h3>
@@ -355,23 +355,6 @@
                                         th:text="${d[1]}"></option>
                             </select>
                             <div class="custom-select-wrapper" data-target="reg-departmentId">
-                                <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
-                                    <span class="custom-select-label">選択してください</span>
-                                    <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
-                                        <polyline points="6 9 12 15 18 9"></polyline>
-                                    </svg>
-                                </div>
-                                <div class="custom-options" role="listbox"></div>
-                            </div>
-                        </div>
-                        <div class="field-row">
-                            <div class="field-label-area"><span>勤務地</span></div>
-                            <select id="reg-workLocationId" name="workLocationId" class="native-hidden-select" required>
-                                <option th:each="l : ${locList}"
-                                        th:value="${l[0]}"
-                                        th:text="${l[1]}"></option>
-                            </select>
-                            <div class="custom-select-wrapper" data-target="reg-workLocationId">
                                 <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
                                     <span class="custom-select-label">選択してください</span>
                                     <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
@@ -438,23 +421,6 @@
                                         th:text="${d[1]}"></option>
                             </select>
                             <div class="custom-select-wrapper" data-target="edit-departmentId">
-                                <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
-                                    <span class="custom-select-label">選択してください</span>
-                                    <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
-                                        <polyline points="6 9 12 15 18 9"></polyline>
-                                    </svg>
-                                </div>
-                                <div class="custom-options" role="listbox"></div>
-                            </div>
-                        </div>
-                        <div class="field-row">
-                            <div class="field-label-area"><span>勤務地</span></div>
-                            <select id="edit-workLocationId" name="workLocationId" class="native-hidden-select" required>
-                                <option th:each="l : ${locList}"
-                                        th:value="${l[0]}"
-                                        th:text="${l[1]}"></option>
-                            </select>
-                            <div class="custom-select-wrapper" data-target="edit-workLocationId">
                                 <div class="custom-select-trigger" tabindex="0" role="button" aria-expanded="false">
                                     <span class="custom-select-label">選択してください</span>
                                     <svg class="custom-arrow" viewBox="0 0 24 24" aria-hidden="true">
@@ -538,9 +504,9 @@
                         th:attr="data-id=${u.userId},data-name=${u.userName},data-dept=${u.departmentId},data-loc=${u.workLocationId},data-role=${u.roleId}">
                         <td th:text="${u.userId}"></td>
                         <td th:text="${u.userName}"></td>
-                        <td th:text="${deptMap != null && deptMap[u.departmentId] != null ? deptMap[u.departmentId] : u.departmentId}"></td>
-                        <td th:text="${locMap != null && locMap[u.workLocationId] != null ? locMap[u.workLocationId] : u.workLocationId}"></td>
-                        <td th:text="${roleMap != null && roleMap[u.roleId] != null ? roleMap[u.roleId] : u.roleId}"></td>
+                        <td th:text="${u.departmentId != null && !#strings.isEmpty(u.departmentId) && deptMap != null && deptMap[u.departmentId] != null ? deptMap[u.departmentId] : ''}"></td>
+                        <td th:text="${u.workLocationId != null && !#strings.isEmpty(u.workLocationId) && locMap != null && locMap[u.workLocationId] != null ? locMap[u.workLocationId] : ''}"></td>
+                        <td th:text="${u.roleId != null && !#strings.isEmpty(u.roleId) && roleMap != null && roleMap[u.roleId] != null ? roleMap[u.roleId] : ''}"></td>
                     </tr>
                 </tbody>
             </table>
@@ -574,6 +540,19 @@
         if (labelEl) {
             labelEl.textContent = matchedText || (selectEl.options[0] ? selectEl.options[0].textContent : '');
         }
+    }
+
+    function setSelectValueSafe(selectId, targetValue) {
+        const selectEl = document.getElementById(selectId);
+        if (!selectEl) return;
+
+        const hasOption = Array.from(selectEl.options).some(opt => opt.value === targetValue);
+        if (hasOption) {
+            selectEl.value = targetValue;
+        } else if (selectEl.options.length > 0) {
+            selectEl.selectedIndex = 0;
+        }
+        syncCustomSelect(selectId);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -673,24 +652,20 @@
         }
 
         const name = row.getAttribute('data-name') || '';
-        const deptId = row.getAttribute('data-dept') || 'D01';
-        const locId = row.getAttribute('data-loc') || 'L01';
-        const roleId = row.getAttribute('data-role') || 'R02';
+        const deptId = row.getAttribute('data-dept') || '';
+        const locId = row.getAttribute('data-loc') || '';
+        const roleId = row.getAttribute('data-role') || '';
 
         // 登録ユーザ一覧のセル（0:ID, 1:名前, 2:部署, 3:勤務地, 4:役割）から名称を取得
         const cells = row.querySelectorAll('td');
-        const deptName = cells[2] ? cells[2].textContent.trim() : deptId;
-        const locName = cells[3] ? cells[3].textContent.trim() : locId;
-        const roleName = cells[4] ? cells[4].textContent.trim() : roleId;
+        const deptName = cells[2] ? cells[2].textContent.trim() : '';
+        const roleName = cells[4] ? cells[4].textContent.trim() : '';
 
         if (prefix === 'edit') {
             document.getElementById('edit-userName').value = name;
-            document.getElementById('edit-departmentId').value = deptId;
-            document.getElementById('edit-workLocationId').value = locId;
-            document.getElementById('edit-role').value = roleId;
-            syncCustomSelect('edit-departmentId');
-            syncCustomSelect('edit-workLocationId');
-            syncCustomSelect('edit-role');
+            setSelectValueSafe('edit-departmentId', deptId);
+            setSelectValueSafe('edit-workLocationId', locId);
+            setSelectValueSafe('edit-role', roleId);
         } else if (prefix === 'del') {
             document.getElementById('del-userName').value = name;
             document.getElementById('del-departmentId').value = deptName;
